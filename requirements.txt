@@ -1,4 +1,4 @@
-﻿torch
+torch
 faster-whisper
 transformers
 sentence-transformers
@@ -6,3 +6,4 @@ streamlit
 librosa
 soundfile
 ffmpeg-python
+av<19

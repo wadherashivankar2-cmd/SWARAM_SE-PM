@@ -1,0 +1,78 @@
+"""
+Unit and integration tests for SWARAM audio processing and transcription.
+"""
+
+import os
+import unittest
+import soundfile as sf
+from src.pipeline import load_and_preprocess_audio, preprocess_audio
+from src.transcribe import transcribe
+
+
+class TestPhase2AudioAndTranscription(unittest.TestCase):
+    def setUp(self):
+        self.sample_path = os.path.join("data", "samples", "sample.wav")
+        self.assertTrue(
+            os.path.exists(self.sample_path),
+            f"Sample audio file not found at {self.sample_path}",
+        )
+
+    def test_audio_preprocessing_load(self):
+        audio_data, sr = load_and_preprocess_audio(self.sample_path, target_sr=16000)
+        self.assertEqual(sr, 16000)
+        self.assertEqual(audio_data.ndim, 1)  # mono
+        self.assertGreater(len(audio_data), 0)
+
+    def test_audio_preprocessing_file(self):
+        processed_path = preprocess_audio(self.sample_path)
+        try:
+            self.assertTrue(os.path.exists(processed_path))
+            info = sf.info(processed_path)
+            self.assertEqual(info.samplerate, 16000)
+            self.assertEqual(info.channels, 1)
+            self.assertGreater(info.duration, 0)
+        finally:
+            if os.path.exists(processed_path):
+                os.remove(processed_path)
+
+    def test_transcribe_sample_file(self):
+        # Run transcription on raw sample file
+        segments = transcribe(self.sample_path)
+
+        self.assertIsInstance(segments, list)
+        self.assertGreater(len(segments), 0, "Segments list should not be empty")
+
+        prev_start = -1.0
+        for seg in segments:
+            self.assertIn("start", seg)
+            self.assertIn("end", seg)
+            self.assertIn("text", seg)
+            self.assertIsInstance(seg["start"], (int, float))
+            self.assertIsInstance(seg["end"], (int, float))
+            self.assertIsInstance(seg["text"], str)
+            self.assertGreater(len(seg["text"]), 0)
+            self.assertLessEqual(seg["start"], seg["end"])
+            self.assertGreaterEqual(
+                seg["start"],
+                prev_start,
+                "Segments must be in chronological order",
+            )
+            prev_start = seg["start"]
+
+    def test_transcribe_preprocessed_file(self):
+        # Run transcription on preprocessed audio
+        processed_path = preprocess_audio(self.sample_path)
+        try:
+            segments = transcribe(processed_path)
+            self.assertIsInstance(segments, list)
+            self.assertGreater(len(segments), 0)
+            for seg in segments:
+                self.assertLessEqual(seg["start"], seg["end"])
+                self.assertGreater(len(seg["text"]), 0)
+        finally:
+            if os.path.exists(processed_path):
+                os.remove(processed_path)
+
+
+if __name__ == "__main__":
+    unittest.main()
