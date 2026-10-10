@@ -4,10 +4,11 @@ Audio Processing Pipeline for SWARAM.
 
 import os
 import tempfile
-from typing import Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import librosa
 import numpy as np
 import soundfile as sf
+from src.emotion import detect_emotion
 
 
 def load_and_preprocess_audio(
@@ -62,3 +63,50 @@ def preprocess_audio(
 
     sf.write(output_path, trimmed_y, sr)
     return output_path
+
+
+def apply_emotions_to_segments(
+    segments: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """
+    Apply emotion detection to each transcript segment.
+
+    Args:
+        segments: List of segment dictionaries containing a 'text' field.
+
+    Returns:
+        The updated list of segment dictionaries with 'emotion' and 'confidence' fields.
+    """
+    for segment in segments:
+        label, score = detect_emotion(segment.get("text", ""))
+        segment["emotion"] = label
+        segment["confidence"] = score
+    return segments
+
+
+def process_audio_transcription_and_emotion(
+    audio_path: str,
+    preprocess: bool = True,
+) -> List[Dict[str, Any]]:
+    """
+    Preprocess, transcribe, and apply emotion classification to each segment.
+
+    Args:
+        audio_path: Path to the input audio file.
+        preprocess: Whether to apply 16kHz mono resampling and silence trimming first.
+
+    Returns:
+        List of segments with timestamps, text, emotion, and confidence.
+    """
+    from src.transcribe import transcribe
+
+    path_to_transcribe = preprocess_audio(audio_path) if preprocess else audio_path
+    try:
+        segments = transcribe(path_to_transcribe)
+        return apply_emotions_to_segments(segments)
+    finally:
+        if preprocess and path_to_transcribe != audio_path and os.path.exists(path_to_transcribe):
+            try:
+                os.remove(path_to_transcribe)
+            except OSError:
+                pass

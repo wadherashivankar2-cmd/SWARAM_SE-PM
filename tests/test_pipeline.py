@@ -1,11 +1,17 @@
 """
-Unit and integration tests for SWARAM audio processing and transcription.
+Unit and integration tests for SWARAM audio processing, transcription, and emotion detection.
 """
 
 import os
 import unittest
 import soundfile as sf
-from src.pipeline import load_and_preprocess_audio, preprocess_audio
+from src.emotion import detect_emotion
+from src.pipeline import (
+    apply_emotions_to_segments,
+    load_and_preprocess_audio,
+    preprocess_audio,
+    process_audio_transcription_and_emotion,
+)
 from src.transcribe import transcribe
 
 
@@ -72,6 +78,56 @@ class TestPhase2AudioAndTranscription(unittest.TestCase):
         finally:
             if os.path.exists(processed_path):
                 os.remove(processed_path)
+
+
+class TestPhase3EmotionDetection(unittest.TestCase):
+    def setUp(self):
+        self.sample_path = os.path.join("data", "samples", "sample.wav")
+
+    def test_detect_emotion_single_text(self):
+        result = detect_emotion("I am incredibly happy with this amazing achievement!")
+        self.assertIn("emotion", result)
+        self.assertIn("confidence", result)
+        self.assertIsInstance(result["emotion"], str)
+        self.assertIsInstance(result["confidence"], float)
+        self.assertEqual(result["emotion"], "joy")
+        self.assertGreater(result["confidence"], 0.5)
+
+        # Verify tuple unpacking and attribute access
+        label, score = result
+        self.assertEqual(label, "joy")
+        self.assertAlmostEqual(score, result.confidence)
+
+    def test_apply_emotions_to_segments(self):
+        mock_segments = [
+            {"start": 0.0, "end": 2.0, "text": "I am so joyful and thrilled today!"},
+            {"start": 2.0, "end": 4.0, "text": "This is terrible and frightening news."},
+        ]
+        enriched = apply_emotions_to_segments(mock_segments)
+        self.assertEqual(len(enriched), 2)
+        for seg in enriched:
+            self.assertIn("emotion", seg)
+            self.assertIn("confidence", seg)
+            self.assertIsInstance(seg["emotion"], str)
+            self.assertIsInstance(seg["confidence"], float)
+        self.assertEqual(enriched[0]["emotion"], "joy")
+
+    def test_process_audio_transcription_and_emotion_acceptance(self):
+        # End-to-end Phase 3 acceptance test on sample file
+        results = process_audio_transcription_and_emotion(self.sample_path)
+        self.assertIsInstance(results, list)
+        self.assertGreater(len(results), 0, "Should return segments from sample file")
+
+        for seg in results:
+            self.assertIn("start", seg)
+            self.assertIn("end", seg)
+            self.assertIn("text", seg)
+            self.assertIn("emotion", seg)
+            self.assertIn("confidence", seg)
+            self.assertIsInstance(seg["emotion"], str)
+            self.assertIsInstance(seg["confidence"], float)
+            self.assertGreater(len(seg["emotion"]), 0)
+            self.assertGreater(seg["confidence"], 0.0)
 
 
 if __name__ == "__main__":
