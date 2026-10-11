@@ -130,5 +130,57 @@ class TestPhase3EmotionDetection(unittest.TestCase):
             self.assertGreater(seg["confidence"], 0.0)
 
 
+class TestPhase4ChapterSegmentation(unittest.TestCase):
+    def setUp(self):
+        self.sample_path = os.path.join("data", "samples", "sample.wav")
+
+    def test_segment_chapters_mock(self):
+        from src.chapters import segment_chapters
+
+        mock_segments = [
+            {"start": 0.0, "end": 5.0, "text": "Machine learning models learn patterns from training data."},
+            {"start": 5.0, "end": 10.0, "text": "Deep neural networks are machine learning models with multiple layers."},
+            {"start": 10.0, "end": 15.0, "text": "The recipe requires flour, sugar, and baking powder."},
+            {"start": 15.0, "end": 20.0, "text": "Mix the dry baking ingredients with fresh milk and eggs."},
+        ]
+
+        chapters = segment_chapters(mock_segments, similarity_threshold=0.35)
+        self.assertEqual(len(chapters), 2, "Expected 2 distinct chapters for ML vs Baking")
+        self.assertEqual(chapters[0]["start"], 0.0)
+        self.assertEqual(chapters[0]["end"], 10.0)
+        self.assertIn("Machine learning", chapters[0]["text"])
+        self.assertEqual(chapters[1]["start"], 10.0)
+        self.assertEqual(chapters[1]["end"], 20.0)
+        self.assertIn("recipe", chapters[1]["text"])
+
+    def test_segmentation_alias_import(self):
+        from src.segmentation import segment_chapters as seg_chapters
+        from src.chapters import segment_chapters as ch_chapters
+        self.assertIs(seg_chapters, ch_chapters)
+
+    def test_process_audio_chapters_acceptance(self):
+        from src.pipeline import process_audio_chapters
+
+        # End-to-end Phase 4 acceptance test on sample file
+        result = process_audio_chapters(self.sample_path, similarity_threshold=0.5)
+        self.assertIn("segments", result)
+        self.assertIn("chapters", result)
+
+        chapters = result["chapters"]
+        # Acceptance criteria: sample file produces 2+ chapters
+        self.assertGreaterEqual(len(chapters), 2, "Sample file must produce 2+ chapters")
+
+        for idx, chapter in enumerate(chapters):
+            self.assertIn("id", chapter)
+            self.assertIn("start", chapter)
+            self.assertIn("end", chapter)
+            self.assertIn("text", chapter)
+            self.assertIn("segments", chapter)
+            self.assertGreater(len(chapter["text"]), 0)
+            self.assertLessEqual(chapter["start"], chapter["end"])
+            if idx > 0:
+                self.assertGreaterEqual(chapter["start"], chapters[idx - 1]["start"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import librosa
 import numpy as np
 import soundfile as sf
+from src.chapters import segment_chapters
 from src.emotion import detect_emotion
 
 
@@ -110,3 +111,35 @@ def process_audio_transcription_and_emotion(
                 os.remove(path_to_transcribe)
             except OSError:
                 pass
+
+
+def process_audio_chapters(
+    audio_path: str,
+    preprocess: bool = True,
+    similarity_threshold: float = 0.5,
+) -> Dict[str, Any]:
+    """
+    Process audio through preprocessing, transcription, emotion detection,
+    and chapter segmentation.
+
+    Args:
+        audio_path: Path to the input audio file.
+        preprocess: Whether to resample to 16kHz mono and trim silence.
+        similarity_threshold: Cosine similarity cutoff for chapter boundaries.
+
+    Returns:
+        Dict containing 'segments' (list of enriched segment dicts) and
+        'chapters' (list of chapter dicts).
+    """
+    segments = process_audio_transcription_and_emotion(
+        audio_path=audio_path,
+        preprocess=preprocess,
+    )
+    chapters = segment_chapters(
+        segments=segments,
+        similarity_threshold=similarity_threshold,
+    )
+    return {
+        "segments": segments,
+        "chapters": chapters,
+    }
