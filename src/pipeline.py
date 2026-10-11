@@ -10,6 +10,7 @@ import numpy as np
 import soundfile as sf
 from src.chapters import segment_chapters
 from src.emotion import detect_emotion
+from src.titling import title_chapters
 
 
 def load_and_preprocess_audio(
@@ -117,19 +118,21 @@ def process_audio_chapters(
     audio_path: str,
     preprocess: bool = True,
     similarity_threshold: float = 0.5,
+    generate_titles: bool = True,
 ) -> Dict[str, Any]:
     """
     Process audio through preprocessing, transcription, emotion detection,
-    and chapter segmentation.
+    chapter segmentation, and chapter titling.
 
     Args:
         audio_path: Path to the input audio file.
         preprocess: Whether to resample to 16kHz mono and trim silence.
         similarity_threshold: Cosine similarity cutoff for chapter boundaries.
+        generate_titles: Whether to generate descriptive titles for each chapter.
 
     Returns:
         Dict containing 'segments' (list of enriched segment dicts) and
-        'chapters' (list of chapter dicts).
+        'chapters' (list of titled chapter dicts).
     """
     segments = process_audio_transcription_and_emotion(
         audio_path=audio_path,
@@ -139,6 +142,9 @@ def process_audio_chapters(
         segments=segments,
         similarity_threshold=similarity_threshold,
     )
+    if generate_titles:
+        chapters = title_chapters(chapters)
+
     return {
         "segments": segments,
         "chapters": chapters,

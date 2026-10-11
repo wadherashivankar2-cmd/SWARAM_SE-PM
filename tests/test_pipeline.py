@@ -182,5 +182,57 @@ class TestPhase4ChapterSegmentation(unittest.TestCase):
                 self.assertGreaterEqual(chapter["start"], chapters[idx - 1]["start"])
 
 
+class TestPhase5ChapterTitling(unittest.TestCase):
+    def setUp(self):
+        self.sample_path = os.path.join("data", "samples", "sample.wav")
+
+    def test_generate_title_single_text(self):
+        from src.titling import generate_title
+
+        sample_text = (
+            "Welcome to Swaram. Today we are discussing artificial intelligence and podcast analysis."
+        )
+        title = generate_title(sample_text)
+        self.assertIsInstance(title, str)
+        self.assertGreater(len(title), 0, "Title must not be empty")
+        self.assertNotEqual(
+            title.strip().lower(),
+            sample_text.strip().lower(),
+            "Title must not be a verbatim copy of the chapter text",
+        )
+
+    def test_title_chapters_list(self):
+        from src.titling import title_chapters
+
+        mock_chapters = [
+            {"id": 1, "start": 0.0, "end": 5.0, "text": "Deep neural networks are machine learning models with multiple layers."},
+            {"id": 2, "start": 5.0, "end": 10.0, "text": "Mix the dry baking ingredients with fresh milk and eggs."},
+        ]
+        titled = title_chapters(mock_chapters)
+        for ch in titled:
+            self.assertIn("title", ch)
+            self.assertGreater(len(ch["title"]), 0)
+            self.assertNotEqual(ch["title"].lower(), ch["text"].lower())
+
+    def test_process_audio_chapters_with_titles_acceptance(self):
+        from src.pipeline import process_audio_chapters
+
+        # End-to-end Phase 5 acceptance test on sample file
+        result = process_audio_chapters(self.sample_path, generate_titles=True)
+        self.assertIn("chapters", result)
+        chapters = result["chapters"]
+        self.assertGreaterEqual(len(chapters), 2)
+
+        for ch in chapters:
+            self.assertIn("title", ch)
+            self.assertIsInstance(ch["title"], str)
+            self.assertGreater(len(ch["title"]), 0, "Every chapter must have a non-empty title")
+            self.assertNotEqual(
+                ch["title"].strip().lower(),
+                ch["text"].strip().lower(),
+                "Title must not be a verbatim copy of the chapter text",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
