@@ -3,7 +3,7 @@ Audio Transcription Module using Faster-Whisper.
 """
 
 import os
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from faster_whisper import WhisperModel
 
 # Configuration for model loading
@@ -11,8 +11,24 @@ MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "base")
 DEVICE = os.getenv("WHISPER_DEVICE", "cpu")
 COMPUTE_TYPE = os.getenv("WHISPER_COMPUTE_TYPE", "int8")
 
+_model: Optional[WhisperModel] = None
+
+
+def get_transcribe_model() -> WhisperModel:
+    """
+    Get or initialize the Faster-Whisper model singleton.
+
+    Returns:
+        The loaded WhisperModel instance.
+    """
+    global _model
+    if _model is None:
+        _model = WhisperModel(MODEL_SIZE, device=DEVICE, compute_type=COMPUTE_TYPE)
+    return _model
+
+
 # Load Faster-Whisper once at import time
-model = WhisperModel(MODEL_SIZE, device=DEVICE, compute_type=COMPUTE_TYPE)
+model = get_transcribe_model()
 
 
 def transcribe(audio_path: str) -> List[Dict[str, Any]]:
@@ -29,7 +45,8 @@ def transcribe(audio_path: str) -> List[Dict[str, Any]]:
     if not os.path.exists(audio_path):
         raise FileNotFoundError(f"Audio file not found: {audio_path}")
 
-    segments, _info = model.transcribe(audio_path)
+    current_model = get_transcribe_model()
+    segments, _info = current_model.transcribe(audio_path)
     results: List[Dict[str, Any]] = []
 
     for segment in segments:

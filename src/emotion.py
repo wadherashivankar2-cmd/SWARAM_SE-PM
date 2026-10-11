@@ -10,11 +10,27 @@ from transformers import pipeline
 DEFAULT_MODEL = "j-hartmann/emotion-english-distilroberta-base"
 MODEL_NAME = os.getenv("EMOTION_MODEL_NAME", DEFAULT_MODEL)
 
+_classifier = None
+
+
+def get_emotion_model():
+    """
+    Get or initialize the Hugging Face emotion classifier pipeline singleton.
+
+    Returns:
+        The loaded pipeline object.
+    """
+    global _classifier
+    if _classifier is None:
+        _classifier = pipeline(
+            "text-classification",
+            model=MODEL_NAME,
+        )
+    return _classifier
+
+
 # Load DistilRoBERTa emotion model once via Hugging Face pipeline
-emotion_classifier = pipeline(
-    "text-classification",
-    model=MODEL_NAME,
-)
+emotion_classifier = get_emotion_model()
 
 
 class EmotionResult(tuple):
@@ -93,8 +109,8 @@ def detect_emotion(text: str) -> EmotionResult:
     if not cleaned_text:
         return EmotionResult(label="neutral", score=1.0)
 
-    # Classify with truncation enabled for safety against long sequences
-    predictions = emotion_classifier(cleaned_text, truncation=True)
+    classifier = get_emotion_model()
+    predictions = classifier(cleaned_text, truncation=True)
     if not predictions:
         return EmotionResult(label="neutral", score=0.0)
 

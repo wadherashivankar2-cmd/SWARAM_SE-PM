@@ -3,14 +3,32 @@ Chapter Titling Module using lightweight open-source Seq2Seq model (google/flan-
 """
 
 import os
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 MODEL_NAME = os.getenv("TITLING_MODEL_NAME", "google/flan-t5-small")
 
+_tokenizer: Optional[AutoTokenizer] = None
+_model: Optional[AutoModelForSeq2SeqLM] = None
+
+
+def get_titling_model() -> Tuple[AutoTokenizer, AutoModelForSeq2SeqLM]:
+    """
+    Get or initialize the tokenizer and Seq2SeqLM model singleton.
+
+    Returns:
+        Tuple of (AutoTokenizer, AutoModelForSeq2SeqLM).
+    """
+    global _tokenizer, _model
+    if _tokenizer is None:
+        _tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    if _model is None:
+        _model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_NAME)
+    return _tokenizer, _model
+
+
 # Load tokenizer and model once at import time
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_NAME)
+tokenizer, model = get_titling_model()
 
 
 def generate_title(text: str) -> str:
@@ -27,20 +45,21 @@ def generate_title(text: str) -> str:
     if not clean_text:
         return "Untitled Chapter"
 
+    tok, mdl = get_titling_model()
     prompt = f"Give a 3-6 word title for this chapter: {clean_text}"
-    inputs = tokenizer(
+    inputs = tok(
         prompt,
         return_tensors="pt",
         truncation=True,
         max_length=512,
     )
-    outputs = model.generate(
+    outputs = mdl.generate(
         **inputs,
         max_new_tokens=20,
         num_beams=2,
         early_stopping=True,
     )
-    title = tokenizer.decode(outputs[0], skip_special_tokens=True).strip()
+    title = tok.decode(outputs[0], skip_special_tokens=True).strip()
 
     # Clean up any surrounding quotes
     title = title.strip('"\'')

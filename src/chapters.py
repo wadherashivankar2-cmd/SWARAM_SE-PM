@@ -10,8 +10,24 @@ from sentence_transformers import SentenceTransformer, util
 MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "all-MiniLM-L6-v2")
 DEFAULT_THRESHOLD = float(os.getenv("CHAPTER_SIMILARITY_THRESHOLD", "0.5"))
 
+_embedding_model: Optional[SentenceTransformer] = None
+
+
+def get_embedding_model() -> SentenceTransformer:
+    """
+    Get or initialize the SentenceTransformer model singleton.
+
+    Returns:
+        The loaded SentenceTransformer instance.
+    """
+    global _embedding_model
+    if _embedding_model is None:
+        _embedding_model = SentenceTransformer(MODEL_NAME)
+    return _embedding_model
+
+
 # Load sentence transformer model once at import time
-embedding_model = SentenceTransformer(MODEL_NAME)
+embedding_model = get_embedding_model()
 
 
 def compute_segment_similarities(
@@ -30,7 +46,8 @@ def compute_segment_similarities(
         return []
 
     texts = [seg.get("text", "").strip() for seg in segments]
-    embeddings = embedding_model.encode(texts, convert_to_tensor=True)
+    model = get_embedding_model()
+    embeddings = model.encode(texts, convert_to_tensor=True)
 
     similarities: List[float] = []
     for i in range(len(texts) - 1):

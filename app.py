@@ -8,7 +8,38 @@ import os
 import tempfile
 from typing import Any, Dict, List, Optional
 import streamlit as st
+from src.chapters import get_embedding_model
+from src.emotion import get_emotion_model
 from src.pipeline import process_audio
+from src.titling import get_titling_model
+from src.transcribe import get_transcribe_model
+
+# -----------------------------------------------------------------------------
+# STREAMLIT RESOURCE CACHING (PERSISTENT MODELS IN MEMORY)
+# -----------------------------------------------------------------------------
+@st.cache_resource(show_spinner=False)
+def get_cached_whisper():
+    """Cache Faster-Whisper model in Streamlit process memory."""
+    return get_transcribe_model()
+
+
+@st.cache_resource(show_spinner=False)
+def get_cached_emotion():
+    """Cache DistilRoBERTa emotion classifier in Streamlit process memory."""
+    return get_emotion_model()
+
+
+@st.cache_resource(show_spinner=False)
+def get_cached_embeddings():
+    """Cache Sentence-Transformers model in Streamlit process memory."""
+    return get_embedding_model()
+
+
+@st.cache_resource(show_spinner=False)
+def get_cached_titling():
+    """Cache Flan-T5 titling model and tokenizer in Streamlit process memory."""
+    return get_titling_model()
+
 
 # Set Streamlit Page Configuration
 st.set_page_config(
@@ -310,11 +341,11 @@ def generate_formatted_txt_notes(payload: Dict[str, Any]) -> str:
         "============================================================",
         " SWARAM // PODCAST EXECUTIVE SUMMARY & COGNITION REPORT",
         "============================================================",
-        f"File:         {meta.get('file_name', 'N/A')}",
-        f"Duration:     {meta.get('duration_seconds', 0)}s",
-        f"Sample Rate:  {meta.get('sample_rate', 0)} Hz",
+        f"File:          {meta.get('file_name', 'N/A')}",
+        f"Duration:      {meta.get('duration_seconds', 0)}s",
+        f"Sample Rate:   {meta.get('sample_rate', 0)} Hz",
         f"Dominant Tone: {tone.get('dominant_emotion', 'N/A').upper()}",
-        f"Tone Conf:    {tone.get('average_confidence', 0)*100:.1f}%",
+        f"Tone Conf:     {tone.get('average_confidence', 0)*100:.1f}%",
         "------------------------------------------------------------",
         "\nCHAPTER OUTLINE:",
         "------------------------------------------------------------",
@@ -345,17 +376,10 @@ def generate_formatted_txt_notes(payload: Dict[str, Any]) -> str:
 # APPLICATION HEADER
 # -----------------------------------------------------------------------------
 st.markdown(
-    """
-<div class="hero-container">
-    <div class="hero-title">
-        <span class="signal-dot"></span>
-        SWARAM // AI AUDIO COGNITION
-    </div>
-    <div class="hero-sub">
-        TIMESTAMPED TRANSCRIPTION • EMOTIONAL TONE ANALYSIS • SEMANTIC CHAPTERING
-    </div>
-</div>
-""",
+    """<div class="hero-container">
+<div class="hero-title"><span class="signal-dot"></span>SWARAM // AI AUDIO COGNITION</div>
+<div class="hero-sub">TIMESTAMPED TRANSCRIPTION • EMOTIONAL TONE ANALYSIS • SEMANTIC CHAPTERING</div>
+</div>""",
     unsafe_allow_html=True,
 )
 
@@ -369,6 +393,13 @@ if "active_audio_name" not in st.session_state:
     st.session_state.active_audio_name = None
 if "pipeline_results" not in st.session_state:
     st.session_state.pipeline_results = None
+
+
+# Warm/register cached models
+get_cached_whisper()
+get_cached_emotion()
+get_cached_embeddings()
+get_cached_titling()
 
 
 # -----------------------------------------------------------------------------
@@ -393,22 +424,25 @@ with col_sample:
             st.session_state.pipeline_results = None
             st.rerun()
         else:
-            st.error("Sample audio file data/samples/sample.wav not found.")
+            st.warning("Sample audio file data/samples/sample.wav not found on disk.")
 
 # Handle uploaded file stream
 if uploaded_file is not None:
-    temp_dir = tempfile.gettempdir()
-    saved_upload_path = os.path.join(temp_dir, f"swaram_upload_{uploaded_file.name}")
-    with open(saved_upload_path, "wb") as f:
-        f.write(uploaded_file.getbuffer())
+    if uploaded_file.size == 0:
+        st.error("Uploaded file is empty (0 bytes). Please upload a valid audio recording.")
+    else:
+        temp_dir = tempfile.gettempdir()
+        saved_upload_path = os.path.join(temp_dir, f"swaram_upload_{uploaded_file.name}")
+        with open(saved_upload_path, "wb") as f:
+            f.write(uploaded_file.getbuffer())
 
-    if (
-        st.session_state.active_audio_path != saved_upload_path
-        or st.session_state.active_audio_name != uploaded_file.name
-    ):
-        st.session_state.active_audio_path = saved_upload_path
-        st.session_state.active_audio_name = uploaded_file.name
-        st.session_state.pipeline_results = None
+        if (
+            st.session_state.active_audio_path != saved_upload_path
+            or st.session_state.active_audio_name != uploaded_file.name
+        ):
+            st.session_state.active_audio_path = saved_upload_path
+            st.session_state.active_audio_name = uploaded_file.name
+            st.session_state.pipeline_results = None
 
 # Audio Playback Strip & Analysis Action
 if st.session_state.active_audio_path and os.path.exists(st.session_state.active_audio_path):
@@ -430,6 +464,10 @@ if st.session_state.active_audio_path and os.path.exists(st.session_state.active
                     use_cache=True,
                 )
                 st.session_state.pipeline_results = results
+            except FileNotFoundError:
+                st.error("The specified audio file could not be found.")
+            except ValueError as ve:
+                st.error(f"Format error: {str(ve)}")
             except Exception as e:
                 st.error(f"Error during audio processing: {str(e)}")
 
@@ -492,16 +530,16 @@ if st.session_state.pipeline_results:
             ch_conf = ch.get("confidence", 0.0)
             pill_html = get_emotion_pill_html(ch_emotion, ch_conf)
 
-            card_html = f"""
-            <div class="terminal-card">
-                <div class="card-header-bar">
-                    <span class="timestamp-badge">[ {start_str} → {end_str} ]</span>
-                    {pill_html}
-                </div>
-                <div class="chapter-title">{ch.get("title", "Untitled Chapter")}</div>
-                <div class="chapter-text">{ch.get("text", "")}</div>
-            </div>
-            """
+            card_html = (
+                '<div class="terminal-card">'
+                '<div class="card-header-bar">'
+                f'<span class="timestamp-badge">[ {start_str} → {end_str} ]</span>'
+                f'{pill_html}'
+                '</div>'
+                f'<div class="chapter-title">{ch.get("title", "Untitled Chapter")}</div>'
+                f'<div class="chapter-text">{ch.get("text", "")}</div>'
+                '</div>'
+            )
             st.markdown(card_html, unsafe_allow_html=True)
 
             # Collapsible segment-by-segment drawer
@@ -513,16 +551,14 @@ if st.session_state.pipeline_results:
                         seg_e = format_timestamp(seg.get("end", 0))
                         seg_em = seg.get("emotion", "neutral").upper()
                         seg_cf = f"{float(seg.get('confidence', 0))*100:.1f}%"
-                        st.markdown(
-                            f"""
-                            <div style="padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem;">
-                                <span class="mono-stamp" style="margin-right: 0.4rem;">{seg_s} → {seg_e}</span>
-                                <span class="mono-stamp" style="margin-right: 0.4rem; color: #8B5CF6;">{seg_em} ({seg_cf})</span>
-                                <span style="color: #E5E7EB;">{seg.get('text', '')}</span>
-                            </div>
-                            """,
-                            unsafe_allow_html=True,
+                        seg_row_html = (
+                            '<div style="padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem;">'
+                            f'<span class="mono-stamp" style="margin-right: 0.4rem;">{seg_s} → {seg_e}</span>'
+                            f'<span class="mono-stamp" style="margin-right: 0.4rem; color: #8B5CF6;">{seg_em} ({seg_cf})</span>'
+                            f'<span style="color: #E5E7EB;">{seg.get("text", "")}</span>'
+                            '</div>'
                         )
+                        st.markdown(seg_row_html, unsafe_allow_html=True)
 
     with right_side:
         # Search & Full Transcript Filtering
@@ -548,23 +584,32 @@ if st.session_state.pipeline_results:
             unsafe_allow_html=True,
         )
 
-        transcript_box_html = '<div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(247,249,250,0.12); border-radius: 4px; padding: 1rem; max-height: 480px; overflow-y: auto;">'
+        # Assemble clean, non-indented HTML string for the transcript scrollbox
+        box_items = []
         if not filtered_segments:
-            transcript_box_html += '<div style="color: #9CA3AF; font-size: 0.85rem; font-family: monospace;">NO MATCHING SEGMENTS FOUND</div>'
+            box_items.append('<div style="color: #9CA3AF; font-size: 0.85rem; font-family: monospace;">NO MATCHING SEGMENTS FOUND</div>')
         else:
             for s in filtered_segments:
                 st_time = format_timestamp(s.get("start", 0))
                 em_tag = s.get("emotion", "neutral").upper()
-                transcript_box_html += f"""
-                <div style="margin-bottom: 0.65rem; padding-bottom: 0.65rem; border-bottom: 1px solid rgba(255,255,255,0.04);">
-                    <div style="display: flex; gap: 0.4rem; margin-bottom: 0.2rem;">
-                        <span class="mono-stamp" style="font-size: 0.68rem;">{st_time}</span>
-                        <span class="mono-stamp" style="font-size: 0.68rem; color: #8B5CF6;">{em_tag}</span>
-                    </div>
-                    <div style="color: #D1D5DB; font-size: 0.88rem; line-height: 1.45;">{s.get('text', '')}</div>
-                </div>
-                """
-        transcript_box_html += '</div>'
+                item_html = (
+                    '<div style="margin-bottom: 0.65rem; padding-bottom: 0.65rem; border-bottom: 1px solid rgba(255,255,255,0.04);">'
+                    '<div style="display: flex; gap: 0.4rem; margin-bottom: 0.2rem;">'
+                    f'<span class="mono-stamp" style="font-size: 0.68rem;">{st_time}</span>'
+                    f'<span class="mono-stamp" style="font-size: 0.68rem; color: #8B5CF6;">{em_tag}</span>'
+                    '</div>'
+                    f'<div style="color: #D1D5DB; font-size: 0.88rem; line-height: 1.45;">{s.get("text", "")}</div>'
+                    '</div>'
+                )
+                box_items.append(item_html)
+
+        inner_content = "".join(box_items)
+        transcript_box_html = (
+            '<div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(247,249,250,0.12); '
+            'border-radius: 4px; padding: 1rem; max-height: 480px; overflow-y: auto;">'
+            f'{inner_content}'
+            '</div>'
+        )
         st.markdown(transcript_box_html, unsafe_allow_html=True)
 
         st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
