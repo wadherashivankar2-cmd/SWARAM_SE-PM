@@ -1,3 +1,13 @@
+---
+title: SWARAM AI Podcast Tone & Chapter Analyser
+emoji: 🎙️
+colorFrom: purple
+colorTo: indigo
+sdk: streamlit
+app_file: app.py
+pinned: false
+---
+
 # SWARAM — AI Podcast Tone & Chapter Analyser
 
 Automated speech-to-text transcription, segment-level emotional tone classification, and semantic chapter segmentation & titling — powered entirely by free, local open-source models with zero paid APIs.

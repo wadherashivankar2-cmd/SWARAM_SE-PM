@@ -1,9 +1,29 @@
-﻿.venv/
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python caches and bytecode
 __pycache__/
-*.pyc
-data/cache/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Audio cache artifacts
+data/cache/*
+!data/cache/.gitkeep
+
+# Temporary audio files & user uploads (preserve test sample)
 *.wav
 *.mp3
 *.m4a
+*.flac
+*.ogg
+!data/samples/sample.wav
+
+# Environment and system files
 .env
 .DS_Store
+Thumbs.db

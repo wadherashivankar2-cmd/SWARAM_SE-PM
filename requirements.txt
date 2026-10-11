@@ -1,9 +1,14 @@
-torch
-faster-whisper
-transformers
-sentence-transformers
-streamlit
-librosa
-soundfile
-ffmpeg-python
-av<19
+# Core Web Application Framework
+streamlit>=1.35.0
+
+# Deep Learning & Neural Model Inference
+torch>=2.0.0
+faster-whisper>=1.0.0
+transformers>=4.35.0
+sentence-transformers>=2.2.0
+
+# Audio Processing & Resampling
+librosa>=0.10.0
+soundfile>=0.12.1
+ffmpeg-python>=0.2.0
+av>=11.0.0,<19.0.0
