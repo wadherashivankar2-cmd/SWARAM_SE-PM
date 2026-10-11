@@ -234,5 +234,107 @@ class TestPhase5ChapterTitling(unittest.TestCase):
             )
 
 
+class TestPhase6PipelineIntegration(unittest.TestCase):
+    def setUp(self):
+        self.sample_path = os.path.join("data", "samples", "sample.wav")
+        self.test_cache_dir = os.path.join("data", "test_cache")
+        os.makedirs(self.test_cache_dir, exist_ok=True)
+
+    def tearDown(self):
+        if os.path.exists(self.test_cache_dir):
+            import shutil
+            shutil.rmtree(self.test_cache_dir, ignore_errors=True)
+
+    def test_process_audio_end_to_end_acceptance(self):
+        from src.pipeline import process_audio
+
+        payload = process_audio(self.sample_path, use_cache=False)
+
+        # 1. Check top-level structure
+        self.assertIn("metadata", payload)
+        self.assertIn("transcript", payload)
+        self.assertIn("full_text", payload)
+        self.assertIn("chapters", payload)
+        self.assertIn("tone_summary", payload)
+
+        # 2. Check metadata
+        meta = payload["metadata"]
+        self.assertGreater(meta["duration_seconds"], 0)
+        self.assertEqual(meta["channels"], 1)
+        self.assertEqual(meta["sample_rate"], 22050)
+        self.assertGreater(len(meta["sha256"]), 0)
+
+        # 3. Check transcript
+        transcript = payload["transcript"]
+        self.assertGreater(len(transcript), 0)
+        for seg in transcript:
+            self.assertIn("start", seg)
+            self.assertIn("end", seg)
+            self.assertIn("text", seg)
+            self.assertIn("emotion", seg)
+            self.assertIn("confidence", seg)
+
+        # 4. Check chapters
+        chapters = payload["chapters"]
+        self.assertGreaterEqual(len(chapters), 2)
+        for ch in chapters:
+            self.assertIn("start", ch)
+            self.assertIn("end", ch)
+            self.assertIn("title", ch)
+            self.assertIn("emotion", ch)
+            self.assertIn("text", ch)
+            self.assertGreater(len(ch["title"]), 0)
+            self.assertNotEqual(ch["title"].lower(), ch["text"].lower())
+
+        # 5. Check tone summary
+        tone = payload["tone_summary"]
+        self.assertIn("dominant_emotion", tone)
+        self.assertIn("emotion_distribution", tone)
+        self.assertIn("average_confidence", tone)
+        self.assertGreater(tone["average_confidence"], 0.0)
+
+    def test_caching_behavior(self):
+        from src.pipeline import compute_file_hash, process_audio
+
+        payload_1 = process_audio(
+            self.sample_path,
+            use_cache=True,
+            cache_dir=self.test_cache_dir,
+        )
+        file_hash = compute_file_hash(self.sample_path)
+        cache_path = os.path.join(self.test_cache_dir, f"{file_hash}.json")
+        self.assertTrue(os.path.exists(cache_path), "Cache file was not created")
+
+        # Second call should load from cache
+        payload_2 = process_audio(
+            self.sample_path,
+            use_cache=True,
+            cache_dir=self.test_cache_dir,
+        )
+        self.assertEqual(payload_1["metadata"]["sha256"], payload_2["metadata"]["sha256"])
+        self.assertEqual(len(payload_1["chapters"]), len(payload_2["chapters"]))
+
+    def test_error_handling(self):
+        from src.pipeline import process_audio
+
+        # Missing file
+        with self.assertRaises(FileNotFoundError):
+            process_audio("non_existent_file.wav")
+
+        # Unsupported format
+        dummy_txt = os.path.join(self.test_cache_dir, "test.txt")
+        with open(dummy_txt, "w") as f:
+            f.write("hello")
+
+        with self.assertRaises(ValueError):
+            process_audio(dummy_txt)
+
+    def test_pipeline_aliases(self):
+        from src.pipeline import analyze_podcast, process_audio, run_pipeline
+
+        self.assertIs(analyze_podcast, process_audio)
+        self.assertIs(run_pipeline, process_audio)
+
+
 if __name__ == "__main__":
     unittest.main()
