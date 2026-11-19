@@ -217,3 +217,4 @@ swaram/
 6. Add a language selector and matching emotion model for multilingual support.
 
 **Acceptance criteria:** Each item above is implemented independently and reported as its own sub-phase — do not bundle them into one report.
+  
