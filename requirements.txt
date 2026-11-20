@@ -12,3 +12,6 @@ librosa>=0.10.0
 soundfile>=0.12.1
 ffmpeg-python>=0.2.0
 av>=11.0.0,<19.0.0
+
+# Multi-Language Translation
+deep-translator>=1.11.4

@@ -1,6 +1,7 @@
 """
-SWARAM // Visual Emotion Arc & Signal Inflection Radar Module.
-Renders interactive color-coded timeline strips, telemetry bars, and affective insight cards.
+SWARAM // Visual Emotion Arc, Diagnostics, & Editorial Written Studio Module.
+Renders compact signal telemetry ribbons, collapsible diagnostics drawers,
+spacious editorial executive briefs, semantic chapter timelines, and live transcript readers.
 """
 
 import json
@@ -27,14 +28,7 @@ EMOTION_COLORS = {
 def detect_inflections(segments: List[Dict[str, Any]], top_k: int = 3) -> List[Dict[str, Any]]:
     """
     Detect cognitive signal inflections and affective peaks from transcript segments.
-
-    Identifies:
-    1. Sharp Tone Shifts (e.g., transition from NEUTRAL to SURPRISE/JOY/ANGER).
-    2. High-Confidence Affective Peaks (peak emotional intensity).
-    3. Sentiment Reversals (e.g., JOY to SADNESS/ANGER).
-
-    Returns:
-        List of inflection dictionaries sorted by prominence.
+    Deduplicates candidates so short audio segments never show duplicate cards.
     """
     if not segments:
         return []
@@ -57,7 +51,7 @@ def detect_inflections(segments: List[Dict[str, Any]], top_k: int = 3) -> List[D
         diss = str(seg.get("dissonance_type", "ALIGNED"))
         if diss == "VOCAL_SURGE":
             candidates.append({
-                "type": "VOCAL SURGE // HIGH PROSODIC EMPHASIS ON NEUTRAL WORDS",
+                "type": "VOCAL SURGE // ACOUSTIC EMPHASIS ON NEUTRAL WORDS",
                 "tag": "⚡ SUBTEXT ALERT",
                 "emotion": emotion,
                 "confidence": confidence,
@@ -89,7 +83,7 @@ def detect_inflections(segments: List[Dict[str, Any]], top_k: int = 3) -> List[D
                 "text": text,
                 "score": confidence * 1.5,
             })
-        # 2. Polarity Reversal (Positive <-> Negative)
+        # 3. Polarity Reversal (Positive <-> Negative)
         elif (prev_em in ["joy", "surprise"] and emotion in ["sadness", "anger", "fear"]) or (
             prev_em in ["sadness", "anger", "fear"] and emotion in ["joy", "surprise"]
         ):
@@ -103,7 +97,7 @@ def detect_inflections(segments: List[Dict[str, Any]], top_k: int = 3) -> List[D
                 "text": text,
                 "score": confidence * 1.6,
             })
-        # 3. High-Confidence Affective Peak
+        # 4. High-Confidence Affective Peak
         elif emotion != "neutral" and confidence >= 0.65:
             candidates.append({
                 "type": f"AFFECTIVE PEAK // {emotion.upper()}",
@@ -116,22 +110,30 @@ def detect_inflections(segments: List[Dict[str, Any]], top_k: int = 3) -> List[D
                 "score": confidence * 1.3,
             })
 
-    # Deduplicate candidates within 3 seconds of each other
+    # Deduplicate candidates within 4.0s of each other or identical texts
     candidates.sort(key=lambda x: x["score"], reverse=True)
     deduped: List[Dict[str, Any]] = []
     used_starts: List[float] = []
+    used_texts: set = set()
 
     for c in candidates:
-        if not any(abs(c["start"] - s) < 3.0 for s in used_starts):
+        norm_txt = c["text"].strip().lower()[:35]
+        if norm_txt in used_texts:
+            continue
+        if not any(abs(c["start"] - s) < 4.0 for s in used_starts):
             deduped.append(c)
             used_starts.append(c["start"])
+            used_texts.add(norm_txt)
             if len(deduped) >= top_k:
                 break
 
     # If no sharp shifts found, fallback to highest confidence segments
     if not deduped:
         sorted_segs = sorted(segments, key=lambda s: float(s.get("confidence", 0)), reverse=True)
-        for s in sorted_segs[:top_k]:
+        for s in sorted_segs:
+            norm_txt = s.get("text", "").strip().lower()[:35]
+            if norm_txt in used_texts:
+                continue
             deduped.append({
                 "type": f"DOMINANT SIGNAL // {s.get('emotion', 'NEUTRAL').upper()}",
                 "tag": "🎙️ FOCAL POINT",
@@ -142,37 +144,53 @@ def detect_inflections(segments: List[Dict[str, Any]], top_k: int = 3) -> List[D
                 "text": s.get("text", ""),
                 "score": 1.0,
             })
+            used_texts.add(norm_txt)
+            if len(deduped) >= top_k:
+                break
 
     return deduped
 
 
-def render_telemetry_bar(payload: Dict[str, Any]) -> None:
-    """Render the stream telemetry metric tiles."""
+def render_signal_ribbon(payload: Dict[str, Any]) -> None:
+    """
+    Tier 1: Merge stream telemetry & acoustic pacing into a single compact horizontal 6-pill status bar.
+    Takes 60% less vertical height and eliminates visual clutter.
+    """
     metadata = payload.get("metadata", {})
     tone = payload.get("tone_summary", {})
-    st.markdown('<div class="hero-sub" style="margin-bottom: 0.75rem;">STREAM TELEMETRY</div>', unsafe_allow_html=True)
-    m1, m2, m3, m4, m5 = st.columns(5)
+    pacing = payload.get("pacing", {})
+
+    st.markdown('<div class="hero-sub" style="margin-bottom: 0.45rem;">SIGNAL TELEMETRY RIBBON</div>', unsafe_allow_html=True)
+    c1, c2, c3, c4, c5, c6 = st.columns(6)
+
+    pacing_lbl = pacing.get("pacing_label", "OPTIMAL")
+    pacing_color = "#10B981" if pacing_lbl == "OPTIMAL" else ("#F59E0B" if pacing_lbl == "DELIBERATE" else "#EF4444")
+
     metrics = [
         ("DURATION", f"{metadata.get('duration_seconds', 0)}s", ""),
-        ("SAMPLE RATE", f"{metadata.get('sample_rate', 0)} HZ", ""),
-        ("ENGINE PRECISION", f"{metadata.get('model_size', 'base').upper()}", "color: #A5B4FC;"),
+        ("ENGINE", f"{metadata.get('model_size', 'base').upper()}", "color: #A5B4FC;"),
         ("DOMINANT TONE", f"{tone.get('dominant_emotion', 'NEUTRAL').upper()}", "color: #818CF8;"),
-        ("AVG CONFIDENCE", f"{tone.get('average_confidence', 0)*100:.1f}%", ""),
+        ("CADENCE", f"{pacing.get('overall_wpm', 0.0)} WPM", f"color: {pacing_color};"),
+        ("SPEECH DENSITY", f"{pacing.get('speech_density_pct', 0.0)}%", ""),
+        ("CONFIDENCE", f"{tone.get('average_confidence', 0)*100:.1f}%", "color: #10B981;"),
     ]
-    for col, (lbl, val, style) in zip([m1, m2, m3, m4, m5], metrics):
+
+    for col, (lbl, val, style) in zip([c1, c2, c3, c4, c5, c6], metrics):
         with col:
             st.markdown(
-                f'<div class="metric-tile telemetry-card"><div class="metric-label">{lbl}</div><div class="metric-val" style="{style}">{val}</div></div>',
+                f'<div class="compact-ribbon-tile">'
+                f'<div class="compact-ribbon-label">{lbl}</div>'
+                f'<div class="compact-ribbon-val" style="{style}">{val}</div>'
+                f'</div>',
                 unsafe_allow_html=True,
             )
-    st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 0.65rem;'></div>", unsafe_allow_html=True)
 
 
 def render_system_profiler(payload: Dict[str, Any]) -> None:
     """
     Render live SE-PM engineering telemetry and latency profiler expander.
-    Displays stage breakdowns (ASR, Prosody, NLP, Summary), Real-Time Factor (RTF),
-    and Cache status.
+    Displays stage breakdowns (ASR, Prosody, NLP, Summary), Real-Time Factor (RTF), and Cache status.
     """
     telemetry = payload.get("telemetry", {})
     if not telemetry:
@@ -234,41 +252,6 @@ def render_system_profiler(payload: Dict[str, Any]) -> None:
             f'</div>',
             unsafe_allow_html=True,
         )
-    st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
-
-
-def render_speech_dynamics(payload: Dict[str, Any]) -> None:
-    """Render acoustic pacing, speech coach dynamics, and vocal density telemetry."""
-    pacing = payload.get("pacing", {})
-    if not pacing:
-        return
-
-    st.markdown('<div class="hero-sub" style="margin-bottom: 0.75rem;">ACOUSTIC PACING // SPEECH DYNAMICS STRIP</div>', unsafe_allow_html=True)
-    c1, c2, c3, c4, c5 = st.columns(5)
-
-    pacing_lbl = pacing.get("pacing_label", "OPTIMAL")
-    if pacing_lbl == "OPTIMAL":
-        pacing_color = "color: #10B981;"
-    elif pacing_lbl == "DELIBERATE":
-        pacing_color = "color: #F59E0B;"
-    else:
-        pacing_color = "color: #EF4444;"
-
-    metrics = [
-        ("CADENCE", f"{pacing.get('overall_wpm', 0.0)} WPM", "color: #A5B4FC;"),
-        ("PACING TIER", pacing_lbl, pacing_color),
-        ("SPEECH DENSITY", f"{pacing.get('speech_density_pct', 0.0)}%", ""),
-        ("SPOKEN FILLERS", f"{pacing.get('filler_count', 0)} DETECTED", "color: #FBBF24;" if pacing.get('filler_count', 0) > 0 else ""),
-        ("WORD VOLUME", f"{pacing.get('total_words', 0)} WORDS", ""),
-    ]
-
-    for col, (lbl, val, style) in zip([c1, c2, c3, c4, c5], metrics):
-        with col:
-            st.markdown(
-                f'<div class="metric-tile telemetry-card"><div class="metric-label">{lbl}</div><div class="metric-val" style="{style}">{val}</div></div>',
-                unsafe_allow_html=True,
-            )
-    st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
 
 
 def render_emotional_trajectory(payload: Dict[str, Any]) -> None:
@@ -404,7 +387,7 @@ def render_emotional_trajectory(payload: Dict[str, Any]) -> None:
 def render_inflection_radar(payload: Dict[str, Any]) -> None:
     """
     Render cognitive inflection cards highlighting top emotional peaks and shifts.
-    Each card provides a one-click button to jump audio playback to that signal moment.
+    Deduplicated to prevent repeat cards.
     """
     segments = payload.get("transcript", [])
     inflections = detect_inflections(segments, top_k=3)
@@ -443,12 +426,30 @@ def render_inflection_radar(payload: Dict[str, Any]) -> None:
         with col:
             st.markdown(card_html, unsafe_allow_html=True)
 
-    st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
+
+
+def render_diagnostics_drawer(payload: Dict[str, Any]) -> None:
+    """
+    Tier 1: Sleek, collapsed-by-default drawer grouping NFR profiler, emotional trajectory,
+    and cognitive inflection radar. Keeps technical diagnostics accessible without visual clutter.
+    """
+    telemetry = payload.get("telemetry", {})
+    rtf = telemetry.get("real_time_factor", 0.0)
+    cache_status = telemetry.get("cache_status", "COLD_INFERENCE")
+
+    drawer_title = f"[ + EXPAND ACOUSTIC & NFR DIAGNOSTICS // RTF: {rtf:.3f}x • {cache_status} ]"
+    with st.expander(drawer_title, expanded=False):
+        render_system_profiler(payload)
+        render_emotional_trajectory(payload)
+        render_inflection_radar(payload)
 
 
 def render_executive_brief(payload: Dict[str, Any]) -> None:
     """
-    Render FLAN-T5 synthesized executive brief bullets and standout affective pull-quotes.
+    Tier 2: Render full-width highlighted editorial hero card for Executive Brief & Key Takeaways.
+    Uses deep obsidian-indigo gradient, 3px solid #8B5CF6 accent edge, numbered pill badges,
+    and deduplicated pull-quote highlights.
     """
     brief_data = payload.get("executive_brief", {})
     bullets = brief_data.get("summary_bullets", [])
@@ -457,64 +458,80 @@ def render_executive_brief(payload: Dict[str, Any]) -> None:
     if not bullets and not quotes:
         return
 
-    st.markdown('<div class="hero-sub" style="margin-bottom: 0.75rem;">FLAN-T5 EXECUTIVE BRIEF & PULL-QUOTE HIGHLIGHTS</div>', unsafe_allow_html=True)
+    # Deduplicate bullets
+    seen_bullets = set()
+    unique_bullets = []
+    for b in bullets:
+        clean_b = str(b).strip()
+        norm_b = clean_b.lower()[:40]
+        if norm_b not in seen_bullets and len(clean_b) > 5:
+            seen_bullets.add(norm_b)
+            unique_bullets.append(clean_b)
 
-    # 1. 3-Point Executive Takeaway Box
-    if bullets:
-        bullet_items = "".join(
-            f'<div style="display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.65rem;">'
-            f'<span class="mono-stamp" style="color: #6366F1; border-color: rgba(99,102,241,0.4); font-weight: 700;">● 0{i+1}</span>'
-            f'<span style="font-size: 0.9rem; line-height: 1.5; color: #E5E7EB;">{bullet}</span>'
-            f'</div>'
-            for i, bullet in enumerate(bullets[:3])
-        )
-        st.markdown(
-            f'<div class="terminal-card" style="padding: 1.15rem 1.35rem; margin-bottom: 1.25rem;">'
-            f'<div style="font-family: \'SF Mono\', monospace; font-size: 0.72rem; letter-spacing: 0.12em; color: #A5B4FC; margin-bottom: 0.75rem; text-transform: uppercase;">SYNTHESIZED COGNITIVE TAKEAWAYS</div>'
-            f'{bullet_items}'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+    # Deduplicate quotes
+    seen_quotes = set()
+    unique_quotes = []
+    for q in quotes:
+        clean_q = str(q.get("text", "")).strip()
+        norm_q = clean_q.lower()[:35]
+        q_start = float(q.get("start", 0.0))
+        if norm_q not in seen_quotes and not any(abs(q_start - float(u.get("start", 0.0))) < 4.0 for u in unique_quotes):
+            seen_quotes.add(norm_q)
+            unique_quotes.append(q)
 
-    # 2. Standout Pull-Quote Highlights
-    if quotes:
-        q_cols = st.columns(len(quotes))
-        for col, q in zip(q_cols, quotes):
-            start_str = format_timestamp(q["start"])
-            end_str = format_timestamp(q["end"])
-            pill_html = get_emotion_pill_html(q["emotion"], q["confidence"])
-            vocal_tag = ""
-            if q.get("emphasis_alert"):
-                vocal_tag = '<span class="mono-stamp" style="border-color: rgba(239, 68, 68, 0.5); color: #FCA5A5; background: rgba(239, 68, 68, 0.12); margin-right: 0.3rem;">⚡ EMPHASIS</span>'
-            elif q.get("vocal_intensity") == "HIGH_ENERGY":
-                vocal_tag = '<span class="mono-stamp" style="color: #F59E0B; border-color: rgba(245, 158, 11, 0.35); margin-right: 0.3rem;">🔥 HIGH ENERGY</span>'
+    bullet_items = "".join(
+        f'<div class="brief-bullet-item">'
+        f'<span class="brief-bullet-pill">0{i+1}</span>'
+        f'<span class="brief-bullet-text">{bullet}</span>'
+        f'</div>'
+        for i, bullet in enumerate(unique_bullets[:3])
+    )
 
-            card_html = (
-                f'<div class="inflection-card" style="padding: 1.1rem; height: 100%; display: flex; flex-direction: column; justify-content: space-between;">'
-                f'<div>'
-                f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">'
-                f'<span class="mono-stamp" style="color: #818CF8; border-color: rgba(99,102,241,0.35);">🎙️ PULL QUOTE</span>'
-                f'<div style="display: flex; align-items: center;">{vocal_tag}{pill_html}</div>'
-                f'</div>'
-                f'<div style="font-size: 0.88rem; line-height: 1.5; color: #F3F4F6; margin-bottom: 0.95rem; font-style: italic;">&ldquo;{q["text"]}&rdquo;</div>'
-                f'</div>'
-                f'<div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.55rem; border-top: 1px solid rgba(255,255,255,0.06);">'
-                f'<span class="timestamp-badge">[ {start_str} → {end_str} ]</span>'
-                f'<button class="play-chapter-btn" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({q["start"]});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({q["start"]});}}">'
-                f'▶ PLAY QUOTE'
-                f'</button>'
+    quotes_html = ""
+    if unique_quotes:
+        cards_list = []
+        for q in unique_quotes[:3]:
+            q_sec = float(q.get("start", 0.0))
+            q_txt = q.get("text", "")
+            q_ts = format_timestamp(q_sec)
+            card = (
+                f'<div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1rem 1.15rem; display: flex; flex-direction: column; justify-content: space-between;">'
+                f'<div style="font-size: 0.94rem; line-height: 1.6; color: #F3F4F6; font-style: italic; margin-bottom: 0.85rem;">&ldquo;{q_txt}&rdquo;</div>'
+                f'<div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.45rem; border-top: 1px solid rgba(255,255,255,0.05);">'
+                f'<span class="timestamp-badge" style="font-size: 0.68rem;">[ {q_ts} ]</span>'
+                f'<button class="play-chapter-btn" style="padding: 0.2rem 0.55rem; font-size: 0.68rem;" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({q_sec});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({q_sec});}}">▶ PLAY QUOTE</button>'
                 f'</div>'
                 f'</div>'
             )
-            with col:
-                st.markdown(card_html, unsafe_allow_html=True)
-        st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
+            cards_list.append(card)
+        quote_cards = "".join(cards_list)
+        quotes_html = (
+            f'<div style="margin-top: 1.35rem; padding-top: 1.15rem; border-top: 1px solid rgba(255,255,255,0.08);">'
+            f'<div style="font-family: \'SF Mono\', monospace; font-size: 0.7rem; letter-spacing: 0.14em; color: #A5B4FC; text-transform: uppercase; margin-bottom: 0.75rem;">STANDOUT PULL-QUOTE HIGHLIGHTS</div>'
+            f'<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">{quote_cards}</div>'
+            f'</div>'
+        )
+
+    hero_card_html = (
+        f'<div class="editorial-brief-hero">'
+        f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.15rem; flex-wrap: wrap; gap: 0.5rem;">'
+        f'<span class="mono-stamp" style="color: #C4B5FD; border-color: rgba(139,92,246,0.4); font-weight: 600; background: rgba(99,102,241,0.14); padding: 0.3rem 0.75rem;">● EXECUTIVE BRIEF // COGNITIVE SYNTHESIS</span>'
+        f'<span class="mono-stamp" style="font-size: 0.68rem; color: #818CF8;">AI SYNTHESIZED DISCOURSE</span>'
+        f'</div>'
+        f'<div class="brief-bullet-list">{bullet_items}</div>'
+        f'{quotes_html}'
+        f'</div>'
+    )
+    st.markdown(hero_card_html, unsafe_allow_html=True)
 
 
 def render_chapter_timeline(chapters: List[Dict[str, Any]]) -> None:
-    """Render the semantic chapter feed with interactive jump buttons and collapsible segments."""
+    """
+    Tier 2: Render semantic chapter timeline in spacious editorial cards.
+    Clear typographic hierarchy with large titles, reading summaries, and subtle subtext indicators.
+    """
     st.markdown(
-        f'<div class="hero-sub" style="margin-bottom: 0.75rem;">SEMANTIC CHAPTER TIMELINE ({len(chapters)} CHAPTERS IDENTIFIED)</div>',
+        f'<div class="hero-sub" style="margin-bottom: 0.85rem;">SEMANTIC CHAPTER TIMELINE ({len(chapters)} CHAPTERS IDENTIFIED)</div>',
         unsafe_allow_html=True,
     )
     for ch in chapters:
@@ -524,17 +541,17 @@ def render_chapter_timeline(chapters: List[Dict[str, Any]]) -> None:
         pill = get_emotion_pill_html(ch.get("emotion", "neutral"), ch.get("confidence", 0.0))
         wpm_tag = f'<span class="mono-stamp" style="color: #A5B4FC; font-size: 0.68rem;">{ch["wpm"]} WPM</span>' if ch.get("wpm") else ""
         has_subtext = any(s.get("dissonance_type") in ("VOCAL_SURGE", "DEADPAN_SUBTEXT") for s in ch.get("segments", []))
-        subtext_tag = '<span class="mono-stamp" style="color: #F472B6; border-color: rgba(236,72,153,0.45); font-size: 0.68rem;">⚡ SUBTEXT ALERT</span>' if has_subtext else ""
+        subtext_tag = '<span class="mono-stamp" style="color: #F472B6; border-color: rgba(236,72,153,0.45); font-size: 0.68rem;">⚡ SUBTEXT</span>' if has_subtext else ""
 
         card_html = (
-            f'<div class="terminal-card chapter-card">'
+            f'<div class="editorial-chapter-card">'
             f'<div class="card-header-bar">'
             f'<span class="timestamp-badge">[ {s_str} → {e_str} ]</span>'
             f'<div style="display:flex; align-items:center; gap:0.5rem;">{subtext_tag}{wpm_tag}{pill}'
             f'<button class="play-chapter-btn" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({s_sec});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({s_sec});}}">▶ PLAY CHAPTER</button></div>'
             f'</div>'
-            f'<div class="chapter-title">{ch.get("title", "Untitled Chapter")}</div>'
-            f'<div class="chapter-text">{ch.get("text", "")}</div>'
+            f'<div class="editorial-chapter-title">{ch.get("title", "Untitled Chapter")}</div>'
+            f'<div class="editorial-chapter-text">{ch.get("text", "")}</div>'
             f'</div>'
         )
         st.markdown(card_html, unsafe_allow_html=True)
@@ -575,8 +592,11 @@ def render_chapter_timeline(chapters: List[Dict[str, Any]]) -> None:
 
 
 def render_transcript_search(transcript: List[Dict[str, Any]]) -> None:
-    """Render transcript keyword search with interactive timestamp jump buttons."""
-    st.markdown('<div class="hero-sub" style="margin-bottom: 0.75rem;">TRANSCRIPT SEARCH & FILTER</div>', unsafe_allow_html=True)
+    """
+    Tier 2: Dedicated live interactive transcript reader pane with sticky keyword search,
+    clickable timestamp jump pills, and clean paragraph spacing.
+    """
+    st.markdown('<div class="hero-sub" style="margin-bottom: 0.75rem;">LIVE INTERACTIVE TRANSCRIPT READER</div>', unsafe_allow_html=True)
     search_query = st.text_input("FILTER TRANSCRIPT", placeholder="Search keywords or timestamps...", label_visibility="collapsed")
     filtered = [
         s for s in transcript
@@ -601,16 +621,16 @@ def render_transcript_search(transcript: List[Dict[str, Any]]) -> None:
             em_str = str(s.get("emotion", "neutral")).upper()
 
             item_html = (
-                f'<div style="margin-bottom: 0.65rem; padding-bottom: 0.65rem; border-bottom: 1px solid rgba(255,255,255,0.04);">'
-                f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem;">'
+                f'<div style="margin-bottom: 1.15rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.06);">'
+                f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">'
                 f'<div style="display:flex; gap:0.4rem; align-items:center;">'
-                f'<span class="mono-stamp" style="font-size: 0.68rem;">{ts_str}</span>'
+                f'<span class="timestamp-badge" style="cursor: pointer;" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({s_start});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({s_start});}}">[ {ts_str} ]</span>'
                 f'<span class="mono-stamp" style="font-size: 0.68rem; color: #818CF8;">{em_str}</span>'
                 f'{diss_badge}'
                 f'</div>'
                 f'<button class="play-chapter-btn" style="padding: 0.15rem 0.45rem; font-size: 0.65rem;" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({s_start});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({s_start});}}">▶ JUMP</button>'
                 f'</div>'
-                f'<div style="color: #D1D5DB; font-size: 0.88rem; line-height: 1.45;">{s.get("text", "")}</div>'
+                f'<div style="color: #E0E7FF; font-size: 0.95rem; line-height: 1.65;">{s.get("text", "")}</div>'
                 f'</div>'
             )
             box_items.append(item_html)
@@ -618,7 +638,7 @@ def render_transcript_search(transcript: List[Dict[str, Any]]) -> None:
         box_items = ['<div style="color: #9CA3AF; font-size: 0.85rem; font-family: monospace;">NO MATCHING SEGMENTS FOUND</div>']
 
     st.markdown(
-        f'<div class="transcript-card" style="padding: 1rem; max-height: 480px; overflow-y: auto;">{"".join(box_items)}</div>',
+        f'<div class="transcript-card" style="padding: 1.25rem; max-height: 640px; overflow-y: auto;">{"".join(box_items)}</div>',
         unsafe_allow_html=True,
     )
 
@@ -639,12 +659,6 @@ def format_srt_timestamp(seconds: float) -> str:
 def generate_srt_subtitles(segments: List[Dict[str, Any]]) -> str:
     """
     Convert transcript segments into a valid SubRip (.srt) subtitle stream.
-
-    Args:
-        segments: List of segment dictionaries containing 'start', 'end', and 'text'.
-
-    Returns:
-        Standard multi-block formatted SRT string.
     """
     blocks: List[str] = []
     idx = 1
@@ -661,15 +675,16 @@ def generate_srt_subtitles(segments: List[Dict[str, Any]]) -> str:
 
 def render_export_buttons(payload: Dict[str, Any], audio_name: Optional[str] = None) -> None:
     """Render JSON, TXT Show Notes, and SRT Subtitle download buttons."""
-    st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
-    st.markdown('<div class="hero-sub" style="margin-bottom: 0.75rem;">COGNITION EXPORT</div>', unsafe_allow_html=True)
+    st.markdown("<div style='height: 1.25rem;'></div>", unsafe_allow_html=True)
+    st.markdown('<div class="hero-sub" style="margin-bottom: 0.65rem;">COGNITION EXPORT // CURRENT LANGUAGE</div>', unsafe_allow_html=True)
     exp_col1, exp_col2, exp_col3 = st.columns(3)
     base_name = os.path.splitext(audio_name or "stream")[0]
+    lang_suffix = f"_{payload.get('metadata', {}).get('language_code', 'en')}"
     with exp_col1:
         st.download_button(
             "DOWNLOAD JSON",
-            data=json.dumps(payload, indent=2),
-            file_name=f"swaram_{base_name}.json",
+            data=json.dumps(payload, indent=2, ensure_ascii=False),
+            file_name=f"swaram_{base_name}{lang_suffix}.json",
             mime="application/json",
             use_container_width=True,
         )
@@ -677,7 +692,7 @@ def render_export_buttons(payload: Dict[str, Any], audio_name: Optional[str] = N
         st.download_button(
             "DOWNLOAD NOTES",
             data=generate_formatted_txt_notes(payload),
-            file_name=f"swaram_{base_name}_notes.txt",
+            file_name=f"swaram_{base_name}{lang_suffix}_notes.txt",
             mime="text/plain",
             use_container_width=True,
         )
@@ -686,7 +701,85 @@ def render_export_buttons(payload: Dict[str, Any], audio_name: Optional[str] = N
         st.download_button(
             "DOWNLOAD .SRT",
             data=srt_subtitles,
-            file_name=f"swaram_{base_name}.srt",
+            file_name=f"swaram_{base_name}{lang_suffix}.srt",
             mime="text/plain",
             use_container_width=True,
         )
+
+
+# Backward-compatible aliases
+render_telemetry_bar = render_signal_ribbon
+render_speech_dynamics = lambda payload: None
+
+
+QUICK_LANGUAGE_PILLS = [
+    ("en", "EN • ENGLISH", "#6366F1"),
+    ("hi", "HI • हिन्दी (HINDI)", "#F59E0B"),
+    ("kn", "KN • ಕನ್ನಡ (KANNADA)", "#EF4444"),
+    ("es", "ES • ESPAÑOL", "#F97316"),
+    ("de", "DE • DEUTSCH", "#10B981"),
+    ("ja", "JA • 日本語 (JAPANESE)", "#EC4899"),
+    ("sw", "SW • KISWAHILI", "#06B6D4"),
+    ("la", "LA • LATINA", "#A855F7"),
+]
+
+
+def render_language_studio_bar(current_lang: str, language_map: Dict[str, str]) -> str:
+    """
+    Render high-visibility Multilingual Cognition Studio bar with:
+    - Glowing container banner with active language status pill
+    - Row 1: 8 color-coded quick-switch pills with distinct glowing accents
+    - Row 2: Full 19-language selectbox dropdown synchronized bidirectionally.
+    """
+    active_lang = st.session_state.get("selected_language", current_lang or "en")
+    active_label = language_map.get(active_lang, active_lang.upper())
+
+    # Highlighted Container Banner Header
+    st.markdown(
+        f"""<div class="lang-studio-banner">
+    <div class="lang-studio-header">
+        <div class="lang-studio-title">🌐 MULTILINGUAL COGNITION ENGINE // SELECT OUTPUT SCRIPT</div>
+        <div class="lang-active-status-pill">ACTIVE: {active_label}</div>
+    </div>
+</div>""",
+        unsafe_allow_html=True,
+    )
+
+    # Row 1: 8 Color-Coded Quick-Switch Pills
+    pill_cols = st.columns(len(QUICK_LANGUAGE_PILLS))
+    clicked_quick: Optional[str] = None
+    for idx, (code, label, _color) in enumerate(QUICK_LANGUAGE_PILLS):
+        with pill_cols[idx]:
+            is_active = (active_lang == code)
+            btn_type = "primary" if is_active else "secondary"
+            if st.button(label, key=f"lang_btn_{code}", type=btn_type, use_container_width=True):
+                clicked_quick = code
+
+    if clicked_quick and clicked_quick != active_lang:
+        st.session_state["selected_language"] = clicked_quick
+        st.session_state["lang_select_dropdown"] = clicked_quick
+        st.rerun()
+
+    # Row 2: Full 19-Language Dropdown
+    drop_col, _ = st.columns([5, 3])
+    with drop_col:
+        options = list(language_map.keys())
+        if "lang_select_dropdown" not in st.session_state or st.session_state["lang_select_dropdown"] not in options:
+            st.session_state["lang_select_dropdown"] = active_lang
+
+        def _on_dropdown_change():
+            chosen = st.session_state.get("lang_select_dropdown")
+            if chosen:
+                st.session_state["selected_language"] = chosen
+
+        st.markdown("<div style='height: 0.25rem;'></div>", unsafe_allow_html=True)
+        st.selectbox(
+            "ALL 19+ GLOBAL, INDIAN, AFRICAN & CLASSICAL LANGUAGES",
+            options=options,
+            format_func=lambda c: f"{language_map.get(c, c)}",
+            key="lang_select_dropdown",
+            on_change=_on_dropdown_change,
+        )
+
+    return st.session_state.get("selected_language", active_lang)
+

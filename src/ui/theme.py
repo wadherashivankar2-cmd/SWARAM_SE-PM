@@ -271,6 +271,103 @@ div[data-testid="stFileUploadDropzone"] {
     color: #F7F9FA;
 }
 
+/* Compact Signal Ribbon (Tier 1) */
+.compact-ribbon-tile {
+    background: rgba(12, 12, 16, 0.85) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(247, 249, 250, 0.08) !important;
+    border-radius: 8px !important;
+    padding: 0.55rem 0.85rem !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: border-color 0.18s ease;
+}
+.compact-ribbon-tile:hover {
+    border-color: rgba(99, 102, 241, 0.35) !important;
+}
+.compact-ribbon-label {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #9CA3AF;
+    margin-bottom: 0.2rem;
+}
+.compact-ribbon-val {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #F7F9FA;
+}
+
+/* Highlighted Editorial Hero (Tier 2) */
+.editorial-brief-hero {
+    background: linear-gradient(145deg, rgba(18, 18, 28, 0.92), rgba(9, 9, 12, 0.95)) !important;
+    border: 1px solid rgba(139, 92, 246, 0.35) !important;
+    border-left: 3px solid #8B5CF6 !important;
+    border-radius: 12px !important;
+    padding: 1.6rem 2rem !important;
+    margin-top: 1.25rem !important;
+    margin-bottom: 2rem !important;
+    backdrop-filter: blur(12px) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+.brief-bullet-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.brief-bullet-item:last-child {
+    margin-bottom: 0;
+}
+.brief-bullet-pill {
+    background: rgba(99, 102, 241, 0.18);
+    border: 1px solid rgba(139, 92, 246, 0.45);
+    color: #C4B5FD;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+}
+.brief-bullet-text {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: #F7F9FA;
+}
+
+/* Editorial Chapter Cards */
+.editorial-chapter-card {
+    background: rgba(13, 13, 18, 0.88) !important;
+    border: 1px solid rgba(247, 249, 250, 0.1) !important;
+    border-radius: 12px !important;
+    padding: 1.5rem 1.75rem !important;
+    margin-bottom: 1.5rem !important;
+    backdrop-filter: blur(10px) !important;
+    transition: all 0.2s ease !important;
+}
+.editorial-chapter-card:hover {
+    border-color: rgba(99, 102, 241, 0.45) !important;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.1) !important;
+}
+.editorial-chapter-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.35;
+    margin: 0.4rem 0 0.75rem 0;
+}
+.editorial-chapter-text {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: #E5E7EB;
+    margin-bottom: 0.75rem;
+}
+
 .hero-sub {
     font-family: 'SF Mono', 'Fira Code', monospace;
     font-size: 0.75rem;
@@ -497,6 +594,280 @@ div[data-testid="stTextInput"] input {
 div[data-testid="stTextInput"] input:focus {
     border-color: #6366F1 !important;
     box-shadow: 0 0 10px rgba(99, 102, 241, 0.35) !important;
+}
+
+/* =========================================================================
+   MULTILINGUAL COGNITION STUDIO: High-Visibility Script Switcher Bar
+   ========================================================================= */
+
+.lang-studio-banner {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(16, 185, 129, 0.08), rgba(236, 72, 153, 0.10)) !important;
+    border: 1px solid rgba(139, 92, 246, 0.45) !important;
+    border-radius: 12px !important;
+    padding: 1rem 1.25rem !important;
+    margin-top: 1.5rem !important;
+    margin-bottom: 0.85rem !important;
+    backdrop-filter: blur(12px) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+.lang-studio-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+}
+
+.lang-studio-title {
+    font-family: 'SF Mono', 'Fira Code', monospace !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    color: #E0E7FF !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+}
+
+.lang-active-status-pill {
+    font-family: 'SF Mono', 'Fira Code', monospace !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    background: rgba(99, 102, 241, 0.22) !important;
+    color: #C4B5FD !important;
+    border: 1px solid rgba(139, 92, 246, 0.6) !important;
+    border-radius: 9999px !important;
+    padding: 0.3rem 0.9rem !important;
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.4) !important;
+    animation: lang-pulse 2.5s infinite ease-in-out !important;
+}
+
+@keyframes lang-pulse {
+    0%, 100% { box-shadow: 0 0 12px rgba(139, 92, 246, 0.35); }
+    50% { box-shadow: 0 0 22px rgba(139, 92, 246, 0.7); border-color: rgba(168, 85, 247, 0.9); }
+}
+
+/* Base Quick-Switch Language Buttons (Row 1) */
+div[class*="st-key-lang_btn_"] > button {
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: 0.35rem 0.65rem !important;
+    border-radius: 9999px !important;
+    font-family: 'SF Mono', 'Fira Code', monospace !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    backdrop-filter: blur(8px) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+div[class*="st-key-lang_btn_"] > button p {
+    font-family: 'SF Mono', 'Fira Code', monospace !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+}
+
+/* 1. English (Indigo #6366F1) */
+div.st-key-lang_btn_en > button {
+    background: rgba(99, 102, 241, 0.08) !important;
+    border: 1px solid rgba(99, 102, 241, 0.45) !important;
+    color: #A5B4FC !important;
+}
+div.st-key-lang_btn_en > button:hover {
+    background: rgba(99, 102, 241, 0.22) !important;
+    border-color: #6366F1 !important;
+    box-shadow: 0 0 16px rgba(99, 102, 241, 0.45) !important;
+    transform: translateY(-2px) !important;
+}
+div.st-key-lang_btn_en > button[kind="primary"],
+div.st-key-lang_btn_en > button[data-testid="baseButton-primary"] {
+    background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* 2. Hindi (Saffron/Amber #F59E0B) */
+div.st-key-lang_btn_hi > button {
+    background: rgba(245, 158, 11, 0.08) !important;
+    border: 1px solid rgba(245, 158, 11, 0.45) !important;
+    color: #FCD34D !important;
+}
+div.st-key-lang_btn_hi > button:hover {
+    background: rgba(245, 158, 11, 0.22) !important;
+    border-color: #F59E0B !important;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.45) !important;
+    transform: translateY(-2px) !important;
+}
+div.st-key-lang_btn_hi > button[kind="primary"],
+div.st-key-lang_btn_hi > button[data-testid="baseButton-primary"] {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* 3. Kannada (Red/Crimson #EF4444) */
+div.st-key-lang_btn_kn > button {
+    background: rgba(239, 68, 68, 0.08) !important;
+    border: 1px solid rgba(239, 68, 68, 0.45) !important;
+    color: #FCA5A5 !important;
+}
+div.st-key-lang_btn_kn > button:hover {
+    background: rgba(239, 68, 68, 0.22) !important;
+    border-color: #EF4444 !important;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.45) !important;
+    transform: translateY(-2px) !important;
+}
+div.st-key-lang_btn_kn > button[kind="primary"],
+div.st-key-lang_btn_kn > button[data-testid="baseButton-primary"] {
+    background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* 4. Spanish (Orange #F97316) */
+div.st-key-lang_btn_es > button {
+    background: rgba(249, 115, 22, 0.08) !important;
+    border: 1px solid rgba(249, 115, 22, 0.45) !important;
+    color: #FDBA74 !important;
+}
+div.st-key-lang_btn_es > button:hover {
+    background: rgba(249, 115, 22, 0.22) !important;
+    border-color: #F97316 !important;
+    box-shadow: 0 0 16px rgba(249, 115, 22, 0.45) !important;
+    transform: translateY(-2px) !important;
+}
+div.st-key-lang_btn_es > button[kind="primary"],
+div.st-key-lang_btn_es > button[data-testid="baseButton-primary"] {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 0 20px rgba(249, 115, 22, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* 5. German (Emerald #10B981) */
+div.st-key-lang_btn_de > button {
+    background: rgba(16, 185, 129, 0.08) !important;
+    border: 1px solid rgba(16, 185, 129, 0.45) !important;
+    color: #6EE7B7 !important;
+}
+div.st-key-lang_btn_de > button:hover {
+    background: rgba(16, 185, 129, 0.22) !important;
+    border-color: #10B981 !important;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.45) !important;
+    transform: translateY(-2px) !important;
+}
+div.st-key-lang_btn_de > button[kind="primary"],
+div.st-key-lang_btn_de > button[data-testid="baseButton-primary"] {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* 6. Japanese (Pink #EC4899) */
+div.st-key-lang_btn_ja > button {
+    background: rgba(236, 72, 153, 0.08) !important;
+    border: 1px solid rgba(236, 72, 153, 0.45) !important;
+    color: #F472B6 !important;
+}
+div.st-key-lang_btn_ja > button:hover {
+    background: rgba(236, 72, 153, 0.22) !important;
+    border-color: #EC4899 !important;
+    box-shadow: 0 0 16px rgba(236, 72, 153, 0.45) !important;
+    transform: translateY(-2px) !important;
+}
+div.st-key-lang_btn_ja > button[kind="primary"],
+div.st-key-lang_btn_ja > button[data-testid="baseButton-primary"] {
+    background: linear-gradient(135deg, #EC4899 0%, #DB2777 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 0 20px rgba(236, 72, 153, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* 7. Swahili (Cyan #06B6D4) */
+div.st-key-lang_btn_sw > button {
+    background: rgba(6, 182, 212, 0.08) !important;
+    border: 1px solid rgba(6, 182, 212, 0.45) !important;
+    color: #67E8F9 !important;
+}
+div.st-key-lang_btn_sw > button:hover {
+    background: rgba(6, 182, 212, 0.22) !important;
+    border-color: #06B6D4 !important;
+    box-shadow: 0 0 16px rgba(6, 182, 212, 0.45) !important;
+    transform: translateY(-2px) !important;
+}
+div.st-key-lang_btn_sw > button[kind="primary"],
+div.st-key-lang_btn_sw > button[data-testid="baseButton-primary"] {
+    background: linear-gradient(135deg, #06B6D4 0%, #0891B2 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* 8. Latin (Purple #A855F7) */
+div.st-key-lang_btn_la > button {
+    background: rgba(168, 85, 247, 0.08) !important;
+    border: 1px solid rgba(168, 85, 247, 0.45) !important;
+    color: #D8B4FE !important;
+}
+div.st-key-lang_btn_la > button:hover {
+    background: rgba(168, 85, 247, 0.22) !important;
+    border-color: #A855F7 !important;
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.45) !important;
+    transform: translateY(-2px) !important;
+}
+div.st-key-lang_btn_la > button[kind="primary"],
+div.st-key-lang_btn_la > button[data-testid="baseButton-primary"] {
+    background: linear-gradient(135deg, #A855F7 0%, #9333EA 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Row 2: Full Dropdown Styling */
+div.st-key-lang_select_dropdown label {
+    font-family: 'SF Mono', 'Fira Code', monospace !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    color: #9CA3AF !important;
+    margin-bottom: 0.35rem !important;
+}
+
+div.st-key-lang_select_dropdown div[data-baseweb="select"] > div {
+    background: rgba(13, 13, 18, 0.88) !important;
+    border: 1px solid rgba(139, 92, 246, 0.35) !important;
+    border-radius: 8px !important;
+    color: #F7F9FA !important;
+    font-family: 'SF Mono', 'Fira Code', monospace !important;
+    font-size: 0.85rem !important;
+}
+div.st-key-lang_select_dropdown div[data-baseweb="select"] > div:hover {
+    border-color: #8B5CF6 !important;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.25) !important;
 }
 
 /* Responsiveness */

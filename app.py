@@ -11,19 +11,18 @@ from src.emotion import get_emotion_model
 from src.pipeline import list_cached_analyses, process_audio
 from src.titling import get_titling_model
 from src.transcribe import get_transcribe_model
+from src.translator import get_supported_languages, translate_analysis_result
 from src.ui import (
     inject_sonar_grid,
     inject_theme,
     render_audio_player,
     render_chapter_timeline,
+    render_diagnostics_drawer,
     render_editorial_hero,
-    render_emotional_trajectory,
     render_executive_brief,
     render_export_buttons,
-    render_inflection_radar,
-    render_speech_dynamics,
-    render_system_profiler,
-    render_telemetry_bar,
+    render_language_studio_bar,
+    render_signal_ribbon,
     render_transcript_search,
 )
 
@@ -141,24 +140,28 @@ if st.session_state.active_audio_path and os.path.exists(st.session_state.active
                 st.error(f"Error during audio processing: {str(e)}")
 
 # -----------------------------------------------------------------------------
-# RESULTS DISPLAY & TELEMETRY
+# RESULTS DISPLAY & EDITORIAL WRITTEN STUDIO
 # -----------------------------------------------------------------------------
 if st.session_state.pipeline_results:
     data = st.session_state.pipeline_results
-    st.markdown("<hr style='border-color: rgba(247, 249, 250, 0.12); margin: 2rem 0;'>", unsafe_allow_html=True)
+    st.markdown("<hr style='border-color: rgba(247, 249, 250, 0.1); margin: 2rem 0 1.25rem 0;'>", unsafe_allow_html=True)
 
-    # 1. Telemetry Bar, Latency Profiler, Speech Dynamics, and Executive Brief
-    render_telemetry_bar(data)
-    render_system_profiler(data)
-    render_speech_dynamics(data)
-    render_executive_brief(data)
-    render_emotional_trajectory(data)
-    render_inflection_radar(data)
+    # Tier 1 — Compact Signal Telemetry Ribbon (Top)
+    render_signal_ribbon(data)
+    render_diagnostics_drawer(data)
 
-    # 2. Chapter Timeline Feed & Transcript Drawer
-    left_feed, right_side = st.columns([5, 3], gap="large")
-    with left_feed:
-        render_chapter_timeline(data.get("chapters", []))
-    with right_side:
-        render_transcript_search(data.get("transcript", []))
-        render_export_buttons(data, st.session_state.active_audio_name)
+    # Tier 2 — Highlighted Editorial Written Studio (Main Focal Area)
+    current_lang = st.session_state.get("selected_language", "en")
+    selected_lang = render_language_studio_bar(current_lang, get_supported_languages())
+    display_data = translate_analysis_result(data, selected_lang)
+
+    # 1. Executive Brief & Key Takeaways (Full-Width Highlighted Hero Card)
+    render_executive_brief(display_data)
+
+    # 2. 2-Column Editorial Workspace (1.35 : 1 ratio)
+    col_chapters, col_transcript = st.columns([1.35, 1.0], gap="large")
+    with col_chapters:
+        render_chapter_timeline(display_data.get("chapters", []))
+    with col_transcript:
+        render_transcript_search(display_data.get("transcript", []))
+        render_export_buttons(display_data, st.session_state.active_audio_name)
