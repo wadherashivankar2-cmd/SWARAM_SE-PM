@@ -11,7 +11,8 @@ from src.ui.theme import (
     inject_theme,
     render_editorial_hero,
 )
-from src.ui.sonar_grid import inject_sonar_grid
+from src.ui.sonar_grid import inject_sonar_grid, render_sonar_grid
+from src.ui.sidebar import render_designer_sidebar
 from src.ui.player import render_audio_player
 from src.ui.visuals import (
     detect_inflections,
@@ -41,6 +42,8 @@ __all__ = [
     "get_emotion_pill_html",
     "generate_formatted_txt_notes",
     "inject_sonar_grid",
+    "render_sonar_grid",
+    "render_designer_sidebar",
     "render_audio_player",
     "render_signal_ribbon",
     "render_diagnostics_drawer",

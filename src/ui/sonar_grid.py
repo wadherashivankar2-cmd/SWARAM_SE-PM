@@ -1,11 +1,11 @@
 """
 SWARAM // SonarGrid HTML5 Canvas Engine Module.
-Port of 21st.dev SonarGrid interactive radar engine with two-pass batch rendering.
+Port of 21st.dev SonarGrid interactive radar engine with two-pass batch rendering and dynamic physics.
 """
 
 import streamlit.components.v1 as components
 
-SONAR_GRID_HTML = r"""
+SONAR_GRID_HTML_TEMPLATE = r"""
 <script>
 (function() {
     function initSonarGrid() {
@@ -46,21 +46,22 @@ SONAR_GRID_HTML = r"""
         canvas.style.height = "100vh";
         canvas.style.zIndex = "0";
         canvas.style.pointerEvents = "none";
+        canvas.style.backgroundColor = "__BG_COLOR__";
         doc.body.prepend(canvas);
 
         var ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        // 3. Exact 21st.dev SonarGrid Parameters
-        var spacing = 26;
+        // 3. Dynamic 21st.dev SonarGrid Parameters
+        var spacing = __SPACING__;
         var dotRadius = 1.4;
-        var baseOpacity = 0.28;
-        var color = "#6366F1";
-        var pingEvery = 2.4;
-        var speed = 260;
+        var baseOpacity = __BASE_OPACITY__;
+        var color = "__DOT_COLOR__";
+        var pingEvery = __PING_EVERY__;
+        var speed = __SPEED__;
         var ringWidth = 90;
-        var amplitude = 2.2;
-        var interactive = true;
+        var amplitude = __AMPLITUDE__;
+        var interactive = __INTERACTIVE__;
         var maxRings = 6;
         var seedPing = true;
         var pingArea = [0.15, 0.2, 0.85, 0.8];
@@ -152,17 +153,19 @@ SONAR_GRID_HTML = r"""
             lastTime = now;
 
             // Auto-ping timer
-            pingAccumulator += dt;
-            if (pingAccumulator >= pingEvery) {
-                pingAccumulator = 0;
-                if (rings.length < maxRings) {
-                    var minX = pingArea[0] * width;
-                    var maxX = pingArea[2] * width;
-                    var minY = pingArea[1] * height;
-                    var maxY = pingArea[3] * height;
-                    var px = minX + Math.random() * (maxX - minX);
-                    var py = minY + Math.random() * (maxY - minY);
-                    addRing(px, py);
+            if (pingEvery > 0) {
+                pingAccumulator += dt;
+                if (pingAccumulator >= pingEvery) {
+                    pingAccumulator = 0;
+                    if (rings.length < maxRings) {
+                        var minX = pingArea[0] * width;
+                        var maxX = pingArea[2] * width;
+                        var minY = pingArea[1] * height;
+                        var maxY = pingArea[3] * height;
+                        var px = minX + Math.random() * (maxX - minX);
+                        var py = minY + Math.random() * (maxY - minY);
+                        addRing(px, py);
+                    }
                 }
             }
 
@@ -334,8 +337,47 @@ SONAR_GRID_HTML = r"""
 </script>
 """
 
+# Default static HTML for backward compatibility
+SONAR_GRID_HTML = (
+    SONAR_GRID_HTML_TEMPLATE
+    .replace("__BG_COLOR__", "#090909")
+    .replace("__DOT_COLOR__", "#6366F1")
+    .replace("__SPACING__", "26")
+    .replace("__SPEED__", "260")
+    .replace("__AMPLITUDE__", "2.2")
+    .replace("__PING_EVERY__", "2.4")
+    .replace("__BASE_OPACITY__", "0.28")
+    .replace("__INTERACTIVE__", "true")
+)
 
-def inject_sonar_grid() -> None:
-    """Mount and run the 21st.dev SonarGrid HTML5 canvas engine onto the parent DOM."""
-    components.html(SONAR_GRID_HTML, height=0, width=0)
 
+def render_sonar_grid(
+    bg_color: str = "#090909",
+    dot_color: str = "#6366F1",
+    spacing: int = 26,
+    speed: float = 260.0,
+    amplitude: float = 2.2,
+    ping_every: float = 2.4,
+    base_opacity: float = 0.28,
+    interactive: bool = True,
+) -> None:
+    """
+    Mount and run the 21st.dev SonarGrid HTML5 canvas engine onto parent DOM
+    with dynamic physics and theme palette parameters.
+    """
+    html_code = (
+        SONAR_GRID_HTML_TEMPLATE
+        .replace("__BG_COLOR__", str(bg_color))
+        .replace("__DOT_COLOR__", str(dot_color))
+        .replace("__SPACING__", str(int(spacing)))
+        .replace("__SPEED__", str(float(speed)))
+        .replace("__AMPLITUDE__", str(float(amplitude)))
+        .replace("__PING_EVERY__", str(float(ping_every)))
+        .replace("__BASE_OPACITY__", str(float(base_opacity)))
+        .replace("__INTERACTIVE__", "true" if interactive else "false")
+    )
+    components.html(html_code, height=0, width=0)
+
+
+# Backward-compatible alias
+inject_sonar_grid = render_sonar_grid

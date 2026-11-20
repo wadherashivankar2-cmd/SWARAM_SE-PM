@@ -13,25 +13,27 @@ from src.titling import get_titling_model
 from src.transcribe import get_transcribe_model
 from src.translator import get_supported_languages, translate_analysis_result
 from src.ui import (
-    inject_sonar_grid,
     inject_theme,
     render_audio_player,
     render_chapter_timeline,
+    render_designer_sidebar,
     render_diagnostics_drawer,
     render_editorial_hero,
     render_executive_brief,
     render_export_buttons,
     render_language_studio_bar,
     render_signal_ribbon,
+    render_sonar_grid,
     render_transcript_search,
 )
 
 # -----------------------------------------------------------------------------
 # PAGE CONFIGURATION & THEME INJECTION
 # -----------------------------------------------------------------------------
-st.set_page_config(page_title="SWARAM // Signals, not noise.", page_icon="🎙️", layout="wide", initial_sidebar_state="collapsed")
-inject_theme()
-inject_sonar_grid()
+st.set_page_config(page_title="SWARAM // Signals, not noise.", page_icon="🎙️", layout="wide", initial_sidebar_state="expanded")
+studio_cfg = render_designer_sidebar()
+inject_theme(studio_cfg["theme"], studio_cfg["font_scale"])
+render_sonar_grid(**studio_cfg["grid"])
 render_editorial_hero()
 
 # -----------------------------------------------------------------------------
