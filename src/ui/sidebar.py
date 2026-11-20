@@ -4,6 +4,7 @@ Frosted-glass studio inspector providing live theme switching, SonarGrid physics
 editorial typography comfort adjustments, and vault/cache telemetry.
 """
 
+import json
 import os
 from pathlib import Path
 from typing import Any, Dict, Tuple
@@ -233,6 +234,48 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
             purged = _purge_translation_files(cache_dir)
             st.success(f"Purged {purged} translation files. Audio vault intact.")
             st.rerun()
+
+        st.markdown("<hr style='border-color: rgba(139, 92, 246, 0.15); margin: 1.1rem 0 0.9rem 0;'>", unsafe_allow_html=True)
+
+        # 5. Notes & Audio History
+        st.markdown('<div class="hero-sub" style="font-size: 0.68rem; margin-bottom: 0.45rem;">5. 🕘 NOTES & AUDIO HISTORY</div>', unsafe_allow_html=True)
+        from src.pipeline import list_cached_analyses
+        all_cached = list_cached_analyses(cache_dir)
+        primary_sessions = [
+            s for s in all_cached
+            if not any(os.path.splitext(os.path.basename(s["cache_path"]))[0].endswith(f"_{code}") for code in LANGUAGE_CATALOG if code != "en")
+        ]
+        if primary_sessions:
+            hist_labels = [
+                f"{s['file_name']} ({s['total_chapters']} ch • {int(s['duration_seconds'])}s • {s['dominant_tone'].upper()})"
+                for s in primary_sessions
+            ]
+            current_active = st.session_state.get("active_audio_name", "")
+            def_idx = 0
+            for i, s in enumerate(primary_sessions):
+                if s["file_name"] == current_active or current_active in s["file_name"] or s["file_name"] in current_active:
+                    def_idx = i
+                    break
+
+            chosen_hist_idx = st.selectbox(
+                "SESSION HISTORY",
+                options=range(len(primary_sessions)),
+                index=def_idx,
+                format_func=lambda i: hist_labels[i],
+                key="sidebar_hist_switcher",
+                label_visibility="collapsed",
+            )
+            if st.button("LOAD SESSION NOTES", type="secondary", key="btn_load_sidebar_session", use_container_width=True):
+                chosen_session = primary_sessions[chosen_hist_idx]
+                with open(chosen_session["cache_path"], "r", encoding="utf-8") as f:
+                    st.session_state.pipeline_results = json.load(f)
+                meta = st.session_state.pipeline_results.get("metadata", {})
+                st.session_state.active_audio_name = meta.get("file_name", chosen_session["file_name"])
+                st.session_state.active_audio_path = meta.get("file_path", None)
+                st.session_state["show_notes_studio"] = True
+                st.rerun()
+        else:
+            st.caption("No cached sessions in vault.")
 
     return {
         "theme": active_theme_info["code"],

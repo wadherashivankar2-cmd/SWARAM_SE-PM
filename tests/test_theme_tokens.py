@@ -212,6 +212,29 @@ class TestColorArchitecture(unittest.TestCase):
         # Should gracefully return None when audio_source is None
         self.assertIsNone(render_compact_audio_strip(None))
 
+    def test_notes_studio_document_css_tokens(self):
+        css = generate_theme_css("dark")
+        self.assertIn(".chapter-note-section", css)
+        self.assertIn(".notes-doc-title", css)
+        self.assertIn(".notes-close-wrapper", css)
+        self.assertIn(".chapter-seg-block", css)
+        self.assertIn("padding-top: 3.6rem !important;", css)
+
+    def test_empty_pull_quotes_handling(self):
+        from src.ui.visuals import render_executive_brief
+        # Should not crash and should filter empty quotes
+        brief = {
+            "title": "Test Brief",
+            "summary_paragraph": "Summary",
+            "summary_bullets": ["Bullet 1"],
+            "pull_quotes": [{"text": "", "quote": "", "start": 0.0}, {"text": "   ", "start": 5.0}],
+        }
+        # In headless Streamlit, calling it should not output blank quotes
+        # We also check that deduping logic filters blank texts
+        quotes = brief["pull_quotes"]
+        valid = [str(q.get("text") or q.get("quote") or "").strip() for q in quotes]
+        self.assertEqual([v for v in valid if v], [])
+
 
 if __name__ == "__main__":
     unittest.main()

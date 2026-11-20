@@ -183,7 +183,8 @@ body:has(#swaram-notes-active),
 .main .block-container {{
     position: relative !important;
     z-index: 1 !important;
-    padding: 2.2rem 2.8rem 4rem 2.8rem !important;
+    padding: 3.6rem 2.8rem 4rem 2.8rem !important;
+    padding-top: 3.6rem !important;
     max-width: 1380px !important;
     color: var(--text-primary) !important;
 }}
@@ -980,16 +981,80 @@ div.st-key-lang_select_dropdown div[data-baseweb="select"] > div {{
     border-radius: 24px !important;
     padding: 1.5rem 1.75rem 2.5rem 1.75rem !important;
     margin: 1rem auto 3rem auto !important;
-    max-width: 1380px !important;
+    max-width: 880px !important;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35) !important;
 }}
 
 .fullscreen-reader-container {{
-    max-width: 1380px !important;
+    max-width: 880px !important;
     margin: 0 auto !important;
     padding: 0.5rem 0 3rem 0 !important;
     font-size: 1.15rem !important;
     line-height: 1.85 !important;
+}}
+
+.notes-close-wrapper {{
+    margin-top: 12px !important;
+    margin-bottom: 18px !important;
+    width: 100% !important;
+}}
+
+.notes-doc-title {{
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-size: 2.1rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--text-primary) !important;
+    margin: 0 0 0.5rem 0 !important;
+    line-height: 1.25 !important;
+}}
+
+.notes-doc-subtitle {{
+    font-family: 'SF Mono', 'Fira Code', monospace !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.12em !important;
+    color: var(--text-muted) !important;
+    text-transform: uppercase !important;
+    margin-bottom: 1.25rem !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    flex-wrap: wrap !important;
+}}
+
+.chapter-note-section {{
+    margin-top: 32px !important;
+    margin-bottom: 24px !important;
+    padding: 24px 28px !important;
+    background: var(--color-b) !important;
+    border: 1px solid var(--color-b-border) !important;
+    border-left: 4px solid var(--color-c) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}}
+
+.chapter-note-heading {{
+    font-size: 1.45rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+    color: var(--text-primary) !important;
+    margin: 0 !important;
+}}
+
+.chapter-seg-block {{
+    padding: 12px 16px !important;
+    margin-top: 8px !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 10px !important;
+    transition: border-color 0.2s ease, background 0.2s ease !important;
+}}
+
+.chapter-seg-block:hover {{
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: var(--color-c) !important;
 }}
 
 .fullscreen-module-card {{
