@@ -86,12 +86,13 @@ def render_audio_player(
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         border: 1px solid {border_color};
-        border-radius: 10px;
-        padding: 0.75rem 1.15rem;
+        border-radius: 16px;
+        overflow: hidden;
+        padding: 0.55rem 1.15rem;
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        gap: 0.35rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }}
 
@@ -511,42 +512,296 @@ def render_audio_player(
         }}
 
         window.__SWARAM_SEEK__ = seekAndPlay;
+        window.__SWARAM_TOGGLE_PLAY__ = togglePlay;
         try {{ window.parent.__SWARAM_SEEK__ = seekAndPlay; }} catch(e) {{}}
+        try {{ window.parent.__SWARAM_TOGGLE_PLAY__ = togglePlay; }} catch(e) {{}}
         try {{ window.top.__SWARAM_SEEK__ = seekAndPlay; }} catch(e) {{}}
+        try {{ window.top.__SWARAM_TOGGLE_PLAY__ = togglePlay; }} catch(e) {{}}
 
         window.addEventListener("message", function(ev) {{
             if (ev.data && ev.data.type === "SWARAM_SEEK") {{
                 seekAndPlay(ev.data.seconds);
+            }} else if (ev.data && ev.data.type === "SWARAM_TOGGLE_PLAY") {{
+                togglePlay();
             }}
         }});
 
-        // Keyboard Shortcuts (Space for Play/Pause, Left/Right for -5s/+5s)
+        // Workstation Keyboard Shortcuts (Space for Play/Pause, Left/Right for -5s/+5s)
         function handleKey(e) {{
             var active = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-            if (active === "input" || active === "textarea" || (e.target && e.target.isContentEditable)) {{
+            if (active === "input" || active === "textarea" || (e.target && e.target.isContentEditable) || (e.target && e.target.closest && e.target.closest("input, textarea"))) {{
                 return;
             }}
-            if (e.code === "Space") {{
+            if (e.code === "Space" || e.key === " " || e.keyCode === 32) {{
                 e.preventDefault();
                 togglePlay();
-            }} else if (e.code === "ArrowLeft") {{
+            }} else if (e.code === "ArrowLeft" || e.key === "ArrowLeft") {{
                 e.preventDefault();
                 audio.currentTime = Math.max(0, audio.currentTime - 5);
                 updateProgress();
-            }} else if (e.code === "ArrowRight") {{
+            }} else if (e.code === "ArrowRight" || e.key === "ArrowRight") {{
                 e.preventDefault();
                 audio.currentTime = Math.min(audio.duration || Infinity, audio.currentTime + 5);
                 updateProgress();
             }}
         }}
         window.addEventListener("keydown", handleKey);
-        try {{ window.parent.document.addEventListener("keydown", handleKey); }} catch(e) {{}}
+        try {{
+            if (window.parent && window.parent.document) {{
+                window.parent.document.addEventListener("keydown", handleKey);
+            }}
+        }} catch(e) {{}}
+        try {{
+            if (window.top && window.top.document) {{
+                window.top.document.addEventListener("keydown", handleKey);
+            }}
+        }} catch(e) {{}}
     }})();
     </script>
     </body>
     </html>
     """
-    components.html(deck_html, height=155)
+    components.html(deck_html, height=128)
+
+
+def render_compact_audio_strip(
+    audio_source: Any,
+    accent_color: str = "#FACC15",
+    surface_color: str = "#151821",
+    border_color: str = "#262B38",
+) -> None:
+    """
+    Render a sleek, single-line Compact Studio Audio Strip (height: 54px) for Notes Studio.
+    Zero metrics or telemetry. Keeps window.parent.__SWARAM_SEEK__ live and active so
+    transcript and quote jumps immediately seek and play without showing full deck.
+    """
+    if audio_source is None:
+        return
+
+    data_uri = ""
+    if isinstance(audio_source, bytes):
+        encoded = base64.b64encode(audio_source).decode("utf-8")
+        data_uri = f"data:audio/wav;base64,{encoded}"
+    elif isinstance(audio_source, str) and os.path.exists(audio_source):
+        data_uri = get_audio_data_uri(audio_source)
+    else:
+        return
+
+    strip_html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8" />
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Inter:wght@500;600&display=swap');
+    * {{ box-sizing: border-box; margin: 0; padding: 0; user-select: none; }}
+    body {{
+        background: transparent;
+        color: #F8FAFC;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        overflow: hidden;
+    }}
+    .compact-strip {{
+        height: 48px;
+        background: {surface_color};
+        border: 1px solid {border_color};
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        gap: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }}
+    .play-btn {{
+        background: {accent_color};
+        color: #0B0C10;
+        font-family: 'Fira Code', monospace;
+        font-weight: 700;
+        font-size: 0.74rem;
+        letter-spacing: 0.08em;
+        border-radius: 6px;
+        padding: 6px 14px;
+        cursor: pointer;
+        border: none;
+        flex-shrink: 0;
+        transition: transform 0.15s ease, filter 0.15s ease;
+    }}
+    .play-btn:hover {{
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+    }}
+    .time-lbl {{
+        font-family: 'Fira Code', monospace;
+        font-size: 0.72rem;
+        color: #94A3B8;
+        min-width: 105px;
+        flex-shrink: 0;
+    }}
+    .scrub-track {{
+        flex: 1;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 3px;
+        position: relative;
+        cursor: pointer;
+    }}
+    .scrub-fill {{
+        height: 100%;
+        width: 0%;
+        background: {accent_color};
+        border-radius: 3px;
+        position: relative;
+        pointer-events: none;
+    }}
+    .scrub-head {{
+        position: absolute;
+        right: -5px;
+        top: -3px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #FFFFFF;
+        box-shadow: 0 0 8px {accent_color};
+        pointer-events: none;
+    }}
+    .skip-btn {{
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid {border_color};
+        color: #94A3B8;
+        border-radius: 4px;
+        padding: 4px 8px;
+        font-family: 'Fira Code', monospace;
+        font-size: 0.68rem;
+        cursor: pointer;
+        flex-shrink: 0;
+    }}
+    .skip-btn:hover {{
+        border-color: {accent_color};
+        color: #FFFFFF;
+    }}
+    </style>
+    </head>
+    <body>
+    <div class="compact-strip">
+        <audio id="audio" src="{data_uri}" preload="metadata"></audio>
+        <button id="playBtn" class="play-btn">▶ PLAY</button>
+        <button id="rwBtn" class="skip-btn">-5S</button>
+        <button id="ffBtn" class="skip-btn">+5S</button>
+        <span id="timeLbl" class="time-lbl">00:00 / 00:00</span>
+        <div id="scrubTrack" class="scrub-track">
+            <div id="scrubFill" class="scrub-fill">
+                <div class="scrub-head"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+    (function() {{
+        var audio = document.getElementById("audio");
+        var playBtn = document.getElementById("playBtn");
+        var timeLbl = document.getElementById("timeLbl");
+        var scrubTrack = document.getElementById("scrubTrack");
+        var scrubFill = document.getElementById("scrubFill");
+        var rwBtn = document.getElementById("rwBtn");
+        var ffBtn = document.getElementById("ffBtn");
+
+        function fmt(s) {{
+            if (isNaN(s)) return "00:00";
+            var m = Math.floor(s / 60);
+            var sec = Math.floor(s % 60);
+            return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+        }}
+
+        function updateProgress() {{
+            if (!audio.duration) return;
+            var pct = (audio.currentTime / audio.duration) * 100;
+            scrubFill.style.width = Math.min(100, Math.max(0, pct)) + "%";
+            timeLbl.innerText = fmt(audio.currentTime) + " / " + fmt(audio.duration);
+        }}
+
+        audio.addEventListener("timeupdate", updateProgress);
+        audio.addEventListener("loadedmetadata", updateProgress);
+        audio.addEventListener("play", function() {{ playBtn.innerText = "❚❚ PAUSE"; }});
+        audio.addEventListener("pause", function() {{ playBtn.innerText = "▶ PLAY"; }});
+
+        function togglePlay() {{
+            if (audio.paused) {{
+                audio.play();
+            }} else {{
+                audio.pause();
+            }}
+        }}
+
+        playBtn.addEventListener("click", togglePlay);
+        rwBtn.addEventListener("click", function() {{
+            audio.currentTime = Math.max(0, audio.currentTime - 5);
+            updateProgress();
+        }});
+        ffBtn.addEventListener("click", function() {{
+            audio.currentTime = Math.min(audio.duration || Infinity, audio.currentTime + 5);
+            updateProgress();
+        }});
+
+        scrubTrack.addEventListener("click", function(e) {{
+            var rect = scrubTrack.getBoundingClientRect();
+            var pos = (e.clientX - rect.left) / rect.width;
+            if (audio.duration) {{
+                audio.currentTime = Math.max(0, Math.min(audio.duration, pos * audio.duration));
+                updateProgress();
+            }}
+        }});
+
+        function seekAndPlay(seconds) {{
+            if (!audio) return;
+            var s = parseFloat(seconds) || 0;
+            audio.currentTime = Math.max(0, Math.min(audio.duration || Infinity, s));
+            var p = audio.play();
+            if (p !== undefined) p.catch(function() {{}});
+            updateProgress();
+        }}
+
+        window.__SWARAM_SEEK__ = seekAndPlay;
+        window.__SWARAM_TOGGLE_PLAY__ = togglePlay;
+        try {{ window.parent.__SWARAM_SEEK__ = seekAndPlay; }} catch(e) {{}}
+        try {{ window.parent.__SWARAM_TOGGLE_PLAY__ = togglePlay; }} catch(e) {{}}
+        try {{ window.top.__SWARAM_SEEK__ = seekAndPlay; }} catch(e) {{}}
+        try {{ window.top.__SWARAM_TOGGLE_PLAY__ = togglePlay; }} catch(e) {{}}
+
+        // Spacebar Keyboard Shortcut
+        function handleKey(e) {{
+            var active = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+            if (active === "input" || active === "textarea" || (e.target && e.target.isContentEditable) || (e.target && e.target.closest && e.target.closest("input, textarea"))) {{
+                return;
+            }}
+            if (e.code === "Space" || e.key === " " || e.keyCode === 32) {{
+                e.preventDefault();
+                togglePlay();
+            }} else if (e.code === "ArrowLeft" || e.key === "ArrowLeft") {{
+                e.preventDefault();
+                audio.currentTime = Math.max(0, audio.currentTime - 5);
+                updateProgress();
+            }} else if (e.code === "ArrowRight" || e.key === "ArrowRight") {{
+                e.preventDefault();
+                audio.currentTime = Math.min(audio.duration || Infinity, audio.currentTime + 5);
+                updateProgress();
+            }}
+        }}
+        window.addEventListener("keydown", handleKey);
+        try {{
+            if (window.parent && window.parent.document) {{
+                window.parent.document.addEventListener("keydown", handleKey);
+            }}
+        }} catch(e) {{}}
+        try {{
+            if (window.top && window.top.document) {{
+                window.top.document.addEventListener("keydown", handleKey);
+            }}
+        }} catch(e) {{}}
+    }})();
+    </script>
+    </body>
+    </html>
+    """
+    components.html(strip_html, height=56)
 
 
 # Backward-compatible alias

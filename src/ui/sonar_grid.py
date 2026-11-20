@@ -3,6 +3,7 @@ SWARAM // SonarGrid HTML5 Canvas Engine Module.
 Port of 21st.dev SonarGrid interactive radar engine with two-pass batch rendering and dynamic physics.
 """
 
+from typing import Any
 import streamlit.components.v1 as components
 
 SONAR_GRID_HTML_TEMPLATE = r"""
@@ -340,8 +341,8 @@ SONAR_GRID_HTML_TEMPLATE = r"""
 # Default static HTML for backward compatibility
 SONAR_GRID_HTML = (
     SONAR_GRID_HTML_TEMPLATE
-    .replace("__BG_COLOR__", "#090A0F")
-    .replace("__DOT_COLOR__", "#6366F1")
+    .replace("__BG_COLOR__", "#0B0C10")
+    .replace("__DOT_COLOR__", "#FACC15")
     .replace("__SPACING__", "26")
     .replace("__SPEED__", "260")
     .replace("__AMPLITUDE__", "2.2")
@@ -352,14 +353,15 @@ SONAR_GRID_HTML = (
 
 
 def render_sonar_grid(
-    bg_color: str = "#090A0F",
-    dot_color: str = "#6366F1",
+    bg_color: str = "#0B0C10",
+    dot_color: str = "#FACC15",
     spacing: int = 26,
     speed: float = 260.0,
     amplitude: float = 2.2,
     ping_every: float = 2.4,
     base_opacity: float = 0.18,
     interactive: bool = True,
+    **kwargs: Any,
 ) -> None:
     """
     Mount and run the 21st.dev SonarGrid HTML5 canvas engine onto parent DOM

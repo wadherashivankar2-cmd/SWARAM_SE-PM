@@ -5,6 +5,7 @@ editorial typography comfort adjustments, and vault/cache telemetry.
 """
 
 import os
+from pathlib import Path
 from typing import Any, Dict, Tuple
 import streamlit as st
 from src.translator import LANGUAGE_CATALOG
@@ -12,24 +13,24 @@ from src.translator import LANGUAGE_CATALOG
 THEME_MODES = {
     "🌑 DARK": {
         "code": "dark",
-        "bg_color": "#090A0F",
-        "dot_color": "#6366F1",
-        "surface_color": "#131622",
-        "border_color": "#1F2437",
+        "bg_color": "#0B0C10",
+        "dot_color": "#FACC15",
+        "surface_color": "#151821",
+        "border_color": "#262B38",
     },
     "☀️ LIGHT": {
         "code": "light",
-        "bg_color": "#F6F5F0",
-        "dot_color": "#2563EB",
+        "bg_color": "#F7F5EE",
+        "dot_color": "#D97706",
         "surface_color": "#FFFFFF",
-        "border_color": "#E2E0D8",
+        "border_color": "#E2DFD5",
     },
     "🌈 VIBRANT": {
         "code": "vibrant",
-        "bg_color": "#0D0914",
-        "dot_color": "#F43F5E",
-        "surface_color": "#191226",
-        "border_color": "#2D2142",
+        "bg_color": "#0E0918",
+        "dot_color": "#FDE047",
+        "surface_color": "#19112B",
+        "border_color": "#31224F",
     },
 }
 
@@ -39,13 +40,14 @@ DEFAULT_PHYSICS = {
     "amplitude": 2.2,
     "ping_every": 2.4,
     "interactive": True,
-    "font_scale": 1.02,
-    "base_opacity": 0.18,
+    "font_scale": 1.12,
+    "base_opacity": 0.16,
 }
 
 
 def _get_cache_counts(cache_dir: str = "data/cache") -> Tuple[int, int]:
     """Scan cache directory and return (audio_session_count, translation_cache_count)."""
+    Path(cache_dir).mkdir(parents=True, exist_ok=True)
     if not os.path.exists(cache_dir):
         return 0, 0
     audio_count = 0
@@ -64,6 +66,7 @@ def _get_cache_counts(cache_dir: str = "data/cache") -> Tuple[int, int]:
 
 def _purge_translation_files(cache_dir: str = "data/cache") -> int:
     """Purge only localized translation cache files, keeping base audio analyses intact."""
+    Path(cache_dir).mkdir(parents=True, exist_ok=True)
     if not os.path.exists(cache_dir):
         return 0
     purged = 0
@@ -90,6 +93,7 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
         - 'font_scale': Editorial reader font scale float
         - 'grid': SonarGrid physics parameters dict (speed, spacing, amplitude, etc.)
     """
+    Path(cache_dir).mkdir(parents=True, exist_ok=True)
     # Initialize defaults in session state
     if "ui_theme" not in st.session_state:
         st.session_state["ui_theme"] = "dark"
@@ -151,7 +155,6 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
             "Wave Speed (px/s)",
             min_value=120.0,
             max_value=450.0,
-            value=float(st.session_state["sonar_speed"]),
             step=10.0,
             key="sonar_speed",
         )
@@ -160,7 +163,6 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
             "Grid Spacing (px)",
             min_value=18,
             max_value=40,
-            value=int(st.session_state["sonar_spacing"]),
             step=1,
             key="sonar_spacing",
         )
@@ -169,7 +171,6 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
             "Pulse Amplitude",
             min_value=1.0,
             max_value=4.0,
-            value=float(st.session_state["sonar_amplitude"]),
             step=0.1,
             key="sonar_amplitude",
         )
@@ -178,14 +179,12 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
             "Auto Ping (sec)",
             min_value=0.0,
             max_value=5.0,
-            value=float(st.session_state["sonar_ping_every"]),
             step=0.2,
             key="sonar_ping_every",
         )
 
         interactive_val = st.toggle(
             "Interactive Tap Ripples",
-            value=bool(st.session_state["sonar_interactive"]),
             key="sonar_interactive",
         )
 
@@ -206,7 +205,6 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
             "Reader Font Scale",
             min_value=0.90,
             max_value=1.20,
-            value=float(st.session_state["reader_font_scale"]),
             step=0.02,
             format="%.2fx",
             key="reader_font_scale",
@@ -219,13 +217,13 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
         audio_cnt, trans_cnt = _get_cache_counts(cache_dir)
         st.markdown(
             f"""<div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
-    <div style="flex: 1; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 8px; padding: 0.45rem 0.6rem; text-align: center;">
-        <div style="font-family: monospace; font-size: 0.62rem; color: #94A3B8; text-transform: uppercase;">AUDIO VAULT</div>
-        <div style="font-family: monospace; font-size: 1.05rem; font-weight: 700; color: #A5B4FC;">{audio_cnt}</div>
+    <div style="flex: 1; background: var(--color-b); border: 1px solid var(--color-b-border); border-radius: 8px; padding: 0.45rem 0.6rem; text-align: center;">
+        <div style="font-family: monospace; font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase;">AUDIO VAULT</div>
+        <div style="font-family: monospace; font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">{audio_cnt}</div>
     </div>
-    <div style="flex: 1; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 0.45rem 0.6rem; text-align: center;">
-        <div style="font-family: monospace; font-size: 0.62rem; color: #94A3B8; text-transform: uppercase;">TRANSLATIONS</div>
-        <div style="font-family: monospace; font-size: 1.05rem; font-weight: 700; color: #6EE7B7;">{trans_cnt}</div>
+    <div style="flex: 1; background: var(--color-b); border: 1px solid var(--color-b-border); border-radius: 8px; padding: 0.45rem 0.6rem; text-align: center;">
+        <div style="font-family: monospace; font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase;">TRANSLATIONS</div>
+        <div style="font-family: monospace; font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">{trans_cnt}</div>
     </div>
 </div>""",
             unsafe_allow_html=True,
@@ -238,6 +236,8 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
 
     return {
         "theme": active_theme_info["code"],
+        "surface_color": active_theme_info.get("surface_color", "#131622"),
+        "border_color": active_theme_info.get("border_color", "#1F2437"),
         "font_scale": font_scale_val,
         "grid": {
             "bg_color": active_theme_info["bg_color"],

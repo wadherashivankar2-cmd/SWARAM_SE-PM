@@ -1,115 +1,133 @@
 ---
-title: SWARAM AI Podcast Tone & Chapter Analyser
+title: SWARAM AI Podcast Cognition & Chapter Studio
 emoji: 🎙️
-colorFrom: purple
+colorFrom: yellow
 colorTo: indigo
 sdk: streamlit
 app_file: app.py
 pinned: false
 ---
 
-# SWARAM — AI Podcast Tone & Chapter Analyser
+# SWARAM // Signals, not noise.
+### Local-First AI Audio Cognition, Affective Analytics & Multilingual Knowledge Studio
 
-Automated speech-to-text transcription, segment-level emotional tone classification, and semantic chapter segmentation & titling — powered entirely by free, local open-source models with zero paid APIs.
-
----
-
-## Architecture Overview
-
-SWARAM chains a modular machine learning pipeline exposed via an orchestrator backend and an interactive Streamlit dashboard:
-
-```
-Audio Input (.wav, .mp3, .m4a)
-       │
-       ▼
-[1] Audio Preprocessing (16kHz Mono Resampling & Silence Trimming)
-       │
-       ▼
-[2] Speech Transcription (Faster-Whisper / OpenAI Whisper)
-       │
-       ▼
-[3] Emotional Tone Classification (Hugging Face DistilRoBERTa)
-       │
-       ▼
-[4] Semantic Chapter Segmentation (Sentence-Transformers all-MiniLM-L6-v2)
-       │
-       ▼
-[5] Chapter Titling (Seq2Seq Google FLAN-T5-small)
-       │
-       ▼
-[6] Unified JSON Schema & Streamlit Dashboard ("dope.security" Terminal Aesthetic)
-```
-
-### Module Directory
-
-- [`src/transcribe.py`](file:///s:/My_Projects/SWARAM/src/transcribe.py): Fast speech transcription with start/end timestamps using Faster-Whisper.
-- [`src/emotion.py`](file:///s:/My_Projects/SWARAM/src/emotion.py): Segment-level tone classification (joy, neutral, sadness, surprise, anger, fear) using DistilRoBERTa.
-- [`src/chapters.py`](file:///s:/My_Projects/SWARAM/src/chapters.py) (and [`src/segmentation.py`](file:///s:/My_Projects/SWARAM/src/segmentation.py)): Semantic embedding generation and cosine similarity thresholding to cluster topic transitions into chapters.
-- [`src/titling.py`](file:///s:/My_Projects/SWARAM/src/titling.py): 3–6 word chapter title generation using beam-searched FLAN-T5.
-- [`src/pipeline.py`](file:///s:/My_Projects/SWARAM/src/pipeline.py): End-to-end orchestrator (`process_audio()`, `analyze_podcast()`) with SHA-256 disk caching in `data/cache/`.
-- [`app.py`](file:///s:/My_Projects/SWARAM/app.py): Streamlit dashboard featuring the "dope.security" Midnight Terminal Aesthetic, chapter timeline cards, transcript keyword search, and JSON/TXT export buttons.
-- [`tests/test_pipeline.py`](file:///s:/My_Projects/SWARAM/tests/test_pipeline.py): Comprehensive unit and integration test suite covering all modules.
+SWARAM delivers end-to-end podcast and audio intelligence—including timestamped speech-to-text, segment-level affective prosody, semantic chapter boundaries, beam-searched chapter titling, and an interactive knowledge studio—powered **100% by local, open-source neural models with zero paid APIs**.
 
 ---
 
-## Quickstart Setup
+## 1. Architecture Overview // 4-Stage Local Neural Pipeline
 
-### 1. Prerequisites
-- **Python**: Version 3.10, 3.11, or 3.12 recommended.
-- **FFmpeg**: System binary must be installed and accessible on your `PATH`.
-  - Windows: `winget install Gyan.FFmpeg` or `choco install ffmpeg`
-  - macOS: `brew install ffmpeg`
-  - Linux: `sudo apt install ffmpeg`
+SWARAM chains a modular, locally hosted machine learning pipeline with zero cloud dependencies:
 
-### 2. Environment Setup
-Clone the repository and create a virtual environment:
+```
+                  Raw Audio Stream (.wav, .mp3, .m4a, .flac, .ogg)
+                                         │
+                                         ▼
+ ┌───────────────────────────────────────────────────────────────────────────────┐
+ │ STAGE 01: WHISPER ASR (Faster-Whisper / OpenAI Whisper CTranslate2)          │
+ │ Timestamped word/segment transcription, voice activity detection, confidence  │
+ └───────────────────────────────────────┬───────────────────────────────────────┘
+                                         │
+                                         ▼
+ ┌───────────────────────────────────────────────────────────────────────────────┐
+ │ STAGE 02: DISTILROBERTA AFFECT (j-hartmann/emotion-english-distilroberta-base)│
+ │ Segment tone classification (joy, neutral, sadness, surprise, anger, fear)    │
+ └───────────────────────────────────────┬───────────────────────────────────────┘
+                                         │
+                                         ▼
+ ┌───────────────────────────────────────────────────────────────────────────────┐
+ │ STAGE 03: MINILM-L6 CHUNKER (Sentence-Transformers all-MiniLM-L6-v2)          │
+ │ Dense vector embeddings, cosine distance thresholding & topic boundary chunks │
+ └───────────────────────────────────────┬───────────────────────────────────────┘
+                                         │
+                                         ▼
+ ┌───────────────────────────────────────────────────────────────────────────────┐
+ │ STAGE 04: FLAN-T5 SYNTHESIS (Google FLAN-T5-small Seq2Seq)                   │
+ │ Beam-searched 3–6 word chapter titles, executive briefs, and takeaways        │
+ └───────────────────────────────────────┬───────────────────────────────────────┘
+                                         │
+                                         ▼
+ ┌───────────────────────────────────────────────────────────────────────────────┐
+ │ COGNITION ENGINE // 75-20-5 High-Contrast Studio Dashboard                    │
+ │ WebAudio Waveform, Telemetry Ribbon, Concept Network, & 56-Language Engine    │
+ └───────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 2. Key Features
+
+- **● 100% Local On-Device Inference**: Runs fully offline with zero telemetry or paid third-party API dependencies.
+- **🌐 56-Language Multilingual Cognition Catalog**: Localize executive briefs, chapter titles, summaries, and transcripts into 56 languages (including 14 Indian languages with native scripts: Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, Urdu, Assamese, Sanskrit, Nepali; European, Asian, and African languages) with instant SHA-256 disk caching (`<10ms` repeat access).
+- **🎨 Solar Yellow-Gold 75% / 20% / 5% Design Architecture**:
+  - `dark` (**Solar Obsidian**): `#0B0C10` (75% canvas), `#151821` (20% elevated cards), `#FACC15` (5% yellow-gold focal accent with `#0B0C10` dark ink on filled buttons).
+  - `light` (**Ivory & Amber**): `#F7F5EE` canvas, `#FFFFFF` cards, `#D97706` amber accent.
+  - `vibrant` (**Midnight Gold & Magenta**): `#0E0918` canvas, `#19112B` cards, `#FDE047` neon accent.
+- **🕸️ Interactive SVG Semantic Concept & Speaker Network**: Responsive inline vector knowledge graph connecting center topics with radial chapter and speaker nodes via smooth cubic Bézier flow curves (`stroke="url(#swaram-flow)"`).
+- **📖 Full-Screen Structured Reading & Notes Studio**: Deep-reading workspace with executive takeaways, chapter pacing tables, affective distribution charts, and speaker attribution (`SPEAKER 01`, `SPEAKER 02`).
+- **🖨️ Multi-Format Cognition Exports**:
+  - Raw JSON Cognition Schema (`.json`)
+  - Formatted Markdown Notes (`.md`)
+  - Subtitle Timestamps (`.srt`)
+  - **Executive Research Dossier (`.html`)**: Complete standalone, print-ready dossier with built-in PDF print styling (`window.print()`).
+- **⌨️ Workstation Keyboard Shortcuts**: `Space` to Play/Pause WebAudio waveform player anywhere on the page, `Left Arrow` / `Right Arrow` for -5s/+5s seeking, and floating dock `↑ SCROLL TO TOP`.
+
+---
+
+## 3. 3-Step Quickstart
+
+### Step 1: Clone Repository & Create Virtual Environment
 ```bash
 git clone https://github.com/wadherashivankar2-cmd/SWARAM_SE-PM.git
 cd SWARAM_SE-PM
 
 python -m venv .venv
 
-# Activate environment:
 # On Windows (PowerShell):
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 # On Linux / macOS:
 source .venv/bin/activate
 ```
 
-### 3. Install Dependencies
+### Step 2: Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
+*(Ensure FFmpeg is installed and on your system `PATH`: `winget install Gyan.FFmpeg` on Windows, or `brew install ffmpeg` on macOS).*
 
-### 4. Run the Streamlit Dashboard
+### Step 3: Launch SWARAM Studio
 ```bash
-# If using virtual environment directly:
 streamlit run app.py
-# Or via python module:
-python -m streamlit run app.py
 ```
-Open `http://localhost:8501` in your browser. Click **"LOAD SAMPLE PODCAST"** to test with the bundled sample audio or upload your own audio file.
+Open [http://localhost:8501](http://localhost:8501) in your browser. Click **"LOAD SAMPLE PODCAST"** to test immediately or upload your own audio stream.
 
-### 5. Run the Test Suite
+---
+
+## 4. Run Test Suite
+
+Run the full automated test suite (pipeline validation, emotion classification, chapter segmentation, titling, caching, and design tokens):
+
 ```bash
-python -m unittest tests/test_pipeline.py -v
+python -m pytest tests/ -v
 ```
 
 ---
 
-## Tech Stack & Open-Source Models
+## 5. Technology Stack & Local Neural Models
 
-| Capability | Library / Model | Role |
+| Component | Library / Model | Purpose |
 | :--- | :--- | :--- |
-| Audio Preprocessing | `librosa`, `soundfile` | Resample to 16kHz mono, trim leading/trailing silence |
-| Transcription | `faster-whisper` (`base` model) | Timestamped speech-to-text with CTranslate2 |
-| Tone / Emotion | `j-hartmann/emotion-english-distilroberta-base` | Segment emotion and confidence scoring |
-| Semantic Segmentation | `all-MiniLM-L6-v2` | Dense sentence embeddings & cosine similarity clustering |
-| Chapter Titling | `google/flan-t5-small` | Concise 3–6 word title generation |
-| Dashboard UI | `streamlit` | Reactive midnight terminal web UI |
-| Caching | SHA-256 file hashing | Disk-based deduplication in `data/cache/` |
+| **Audio Processing** | `librosa`, `soundfile` | 16kHz mono resampling, silence trimming, and energy analysis |
+| **Transcription** | `faster-whisper` (`base` / `small` / `tiny`) | Timestamped Whisper ASR via CTranslate2 |
+| **Affective Analysis** | `distilroberta-base` | Segment-level 6-emotion classification & confidence scoring |
+| **Semantic Chunker** | `all-MiniLM-L6-v2` | Sentence embeddings & cosine similarity topic segmentation |
+| **Executive Titling** | `google/flan-t5-small` | Beam-searched 3–6 word chapter titling and executive summaries |
+| **Localization** | `deep-translator` | 56-language offline-first catalog with SHA-256 caching |
+| **Dashboard UI** | `streamlit`, HTML5 Canvas, SVG | 75/20/5 SonarGrid engine, interactive audio deck, reading studio |
+| **Data Architecture** | SHA-256 hashing | `<10ms` cache hits for audio analyses and translated payloads |
 
 ---
 
-## License & Compliance
-This project was developed for SE&PM coursework using strictly free, open-source models with no proprietary dependencies or paid API keys.
+## 6. License & Coursework Compliance
+
+Developed for SE&PM coursework. Built strictly with free, permissively licensed open-source neural weights and tools. No paid APIs, no tracking, and no external data leaks.

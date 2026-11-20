@@ -12,16 +12,22 @@ __pycache__/
 .pytest_cache/
 
 # Audio cache artifacts
+data/cache/*.json
 data/cache/*
 !data/cache/.gitkeep
 
-# Temporary audio files & user uploads (preserve test sample)
+# Temporary audio files & user uploads
+data/uploads/*
+!data/uploads/.gitkeep
 *.wav
 *.mp3
 *.m4a
 *.flac
 *.ogg
+
+# Preserved test samples
 !data/samples/sample.wav
+!data/sample.wav
 
 # Environment and system files
 .env

@@ -10,10 +10,12 @@ from typing import Any, Dict, List, Optional
 import streamlit as st
 from src.ui.theme import (
     format_timestamp,
+    generate_executive_html_report,
     generate_formatted_markdown_notes,
     generate_formatted_txt_notes,
     get_emotion_pill_html,
 )
+from src.ui.player import render_compact_audio_strip
 
 EMOTION_COLORS = {
     "joy": "#10B981",       # Emerald
@@ -24,6 +26,15 @@ EMOTION_COLORS = {
     "fear": "#EC4899",      # Pink
     "disgust": "#8B5CF6",   # Violet
 }
+
+# Vector SVG icon constants
+SVG_BOOK_OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>'
+SVG_LAYERS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>'
+SVG_TABLE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>'
+SVG_ACTIVITY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>'
+SVG_MESSAGE_SQUARE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'
+SVG_MIC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>'
+SVG_ARROW_UP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>'
 
 
 def detect_inflections(segments: List[Dict[str, Any]], top_k: int = 3) -> List[Dict[str, Any]]:
@@ -287,7 +298,7 @@ def render_emotional_trajectory(payload: Dict[str, Any]) -> None:
             f'<div class="trajectory-slice" '
             f'style="left: {left_pct:.2f}%; width: {width_pct:.2f}%; background-color: {color};" '
             f'title="[{start_str} - {end_str}] {em.upper()} ({conf*100:.1f}%) : &quot;{snippet}...&quot;" '
-            f'onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({s_start});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({s_start});}}">'
+            f'onclick="if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({s_start});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({s_start});}}">'
             f'</div>'
         )
         slices_html.append(slice_el)
@@ -418,7 +429,7 @@ def render_inflection_radar(payload: Dict[str, Any]) -> None:
             f'</div>'
             f'<div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.06);">'
             f'<span class="timestamp-badge">[ {start_str} ]</span>'
-            f'<button class="play-chapter-btn" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({item["start"]});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({item["start"]});}}">'
+            f'<button class="play-chapter-btn" onclick="if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({item["start"]});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({item["start"]});}}">'
             f'▶ JUMP TO SIGNAL'
             f'</button>'
             f'</div>'
@@ -500,7 +511,7 @@ def render_executive_brief(payload: Dict[str, Any]) -> None:
                 f'<div style="font-size: 0.94rem; line-height: 1.6; color: #F3F4F6; font-style: italic; margin-bottom: 0.85rem;">&ldquo;{q_txt}&rdquo;</div>'
                 f'<div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.45rem; border-top: 1px solid rgba(255,255,255,0.05);">'
                 f'<span class="timestamp-badge" style="font-size: 0.68rem;">[ {q_ts} ]</span>'
-                f'<button class="play-chapter-btn" style="padding: 0.2rem 0.55rem; font-size: 0.68rem;" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({q_sec});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({q_sec});}}">▶ PLAY QUOTE</button>'
+                f'<button class="play-chapter-btn" style="padding: 0.2rem 0.55rem; font-size: 0.68rem;" onclick="if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({q_sec});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({q_sec});}}">▶ PLAY QUOTE</button>'
                 f'</div>'
                 f'</div>'
             )
@@ -549,7 +560,7 @@ def render_chapter_timeline(chapters: List[Dict[str, Any]]) -> None:
             f'<div class="card-header-bar">'
             f'<span class="timestamp-badge">[ {s_str} → {e_str} ]</span>'
             f'<div style="display:flex; align-items:center; gap:0.5rem;">{subtext_tag}{wpm_tag}{pill}'
-            f'<button class="play-chapter-btn" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({s_sec});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({s_sec});}}">▶ PLAY CHAPTER</button></div>'
+            f'<button class="play-chapter-btn" onclick="if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({s_sec});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({s_sec});}}">▶ PLAY CHAPTER</button></div>'
             f'</div>'
             f'<div class="editorial-chapter-title">{ch.get("title", "Untitled Chapter")}</div>'
             f'<div class="editorial-chapter-text">{ch.get("text", "")}</div>'
@@ -586,7 +597,7 @@ def render_chapter_timeline(chapters: List[Dict[str, Any]]) -> None:
                         f'{vocal_tag}'
                         f'{diss_tag}'
                         f'<span style="color: #E5E7EB;">{seg.get("text", "")}</span></div>'
-                        f'<button class="play-chapter-btn" style="padding: 0.15rem 0.45rem; font-size: 0.65rem;" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({s_start});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({s_start});}}">▶ JUMP</button>'
+                        f'<button class="play-chapter-btn" style="padding: 0.15rem 0.45rem; font-size: 0.65rem;" onclick="if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({s_start});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({s_start});}}">▶ JUMP</button>'
                         f'</div>',
                         unsafe_allow_html=True,
                     )
@@ -625,11 +636,11 @@ def render_transcript_search(transcript: List[Dict[str, Any]]) -> None:
                 f'<div style="margin-bottom: 1.15rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.06);">'
                 f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">'
                 f'<div style="display:flex; gap:0.4rem; align-items:center;">'
-                f'<span class="timestamp-badge" style="cursor: pointer;" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({s_start});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({s_start});}}">[ {ts_str} ]</span>'
+                f'<span class="timestamp-badge" style="cursor: pointer;" onclick="if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({s_start});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({s_start});}}">[ {ts_str} ]</span>'
                 f'<span class="mono-stamp" style="font-size: 0.68rem; color: #818CF8;">{em_str}</span>'
                 f'{diss_badge}'
                 f'</div>'
-                f'<button class="play-chapter-btn" style="padding: 0.15rem 0.45rem; font-size: 0.65rem;" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({s_start});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({s_start});}}">▶ JUMP</button>'
+                f'<button class="play-chapter-btn" style="padding: 0.15rem 0.45rem; font-size: 0.65rem;" onclick="if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({s_start});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({s_start});}}">▶ JUMP</button>'
                 f'</div>'
                 f'<div style="color: #E0E7FF; font-size: 0.95rem; line-height: 1.65;">{s.get("text", "")}</div>'
                 f'</div>'
@@ -674,11 +685,173 @@ def generate_srt_subtitles(segments: List[Dict[str, Any]]) -> str:
     return "\n".join(blocks)
 
 
+def render_concept_network_svg(data: Dict[str, Any], accent_hex: str = "#FACC15") -> str:
+    """
+    Build a clean, responsive inline SVG concept knowledge graph directly from chapters and speakers.
+    Center hub: Audio filename / core topic in accent_hex (truncated to max 26 chars).
+    Left/Right radial nodes: Semantic chapter titles (max 30 chars), WPM badges, and dominant speakers.
+    Connected via smooth cubic Bézier curves (stroke="url(#swaram-flow)") with hover glow animations.
+    Gracefully handles 1-chapter through 6+ chapters with +N more indicator.
+    """
+    meta = data.get("metadata", {})
+    brief = data.get("executive_brief", {})
+    chapters = data.get("chapters", [])
+    transcript = data.get("transcript", [])
+
+    file_name = meta.get("file_name", "AUDIO COGNITION HUB")
+    brief_title = brief.get("title", file_name)
+    hub_title = brief_title if len(brief_title) <= 26 else (brief_title[:24] + "…")
+
+    nodes = []
+    if chapters:
+        max_display = 6
+        total_chapters = len(chapters)
+        has_more = total_chapters > max_display
+        slice_limit = (max_display - 1) if has_more else max_display
+
+        for idx, ch in enumerate(chapters[:slice_limit]):
+            c_title = ch.get("title", f"Topic {idx+1}")
+            clean_ch_title = c_title if len(c_title) <= 30 else (c_title[:28] + "…")
+            ch_dur = max(0.1, float(ch.get("end", 0.0)) - float(ch.get("start", 0.0)))
+            words = len(ch.get("text", "").split())
+            wpm = int(round((words / ch_dur) * 60))
+            em = str(ch.get("emotion", "neutral")).upper()
+
+            spk = "SPEAKER 01"
+            ch_segs = ch.get("segments", [])
+            if ch_segs:
+                spk = ch_segs[0].get("speaker", "SPEAKER 01")
+            elif transcript:
+                ch_start = float(ch.get("start", 0.0))
+                for s in transcript:
+                    if abs(float(s.get("start", 0.0)) - ch_start) < 2.0:
+                        spk = s.get("speaker", "SPEAKER 01")
+                        break
+            nodes.append({
+                "title": clean_ch_title,
+                "wpm": wpm,
+                "speaker": spk,
+                "emotion": em,
+            })
+
+        if has_more:
+            remaining = total_chapters - slice_limit
+            nodes.append({
+                "title": f"+{remaining} More Chapter Segments",
+                "wpm": 0,
+                "speaker": "MULTI-SPEAKER",
+                "emotion": "OVERVIEW",
+            })
+    else:
+        bullets = brief.get("summary_bullets", [])
+        if bullets:
+            for i, b in enumerate(bullets[:4]):
+                clean_b = b if len(b) <= 30 else (b[:28] + "…")
+                nodes.append({"title": clean_b, "wpm": 135, "speaker": f"SPEAKER 0{(i%2)+1}", "emotion": "NEUTRAL"})
+        else:
+            nodes = [
+                {"title": "Signal Acquisition", "wpm": 140, "speaker": "SPEAKER 01", "emotion": "NEUTRAL"},
+                {"title": "Acoustic Dynamics", "wpm": 155, "speaker": "SPEAKER 02", "emotion": "OPTIMAL"},
+                {"title": "Semantic Takeaways", "wpm": 130, "speaker": "SPEAKER 01", "emotion": "SYNTHESIS"},
+            ]
+
+    # Clean distribution across left and right
+    if len(nodes) == 1:
+        left_nodes = [nodes[0]]
+        right_nodes = []
+    elif len(nodes) == 2:
+        left_nodes = [nodes[0]]
+        right_nodes = [nodes[1]]
+    else:
+        mid = (len(nodes) + 1) // 2
+        left_nodes = nodes[:mid]
+        right_nodes = nodes[mid:]
+
+    def get_y_coords(count: int) -> List[int]:
+        if count <= 1:
+            return [130]
+        elif count == 2:
+            return [80, 180]
+        else:
+            return [50, 130, 210]
+
+    left_ys = get_y_coords(len(left_nodes))
+    right_ys = get_y_coords(len(right_nodes))
+
+    paths_svg = []
+    nodes_svg = []
+
+    for node, ny in zip(left_nodes, left_ys):
+        paths_svg.append(
+            f'<path d="M 414 130 C 330 130, 330 {ny}, 280 {ny}" stroke="url(#swaram-flow)" stroke-width="2" fill="none" class="concept-edge" />'
+        )
+        subtitle = f"{node['wpm']} WPM • {node['speaker']} • {node['emotion']}" if node['wpm'] > 0 else f"{node['speaker']} • {node['emotion']}"
+        nodes_svg.append(f"""
+        <g class="concept-node" transform="translate(50, {ny - 24})">
+            <rect width="230" height="48" rx="8" fill="#151821" stroke="#262B38" stroke-width="1.2" class="concept-rect" />
+            <text x="12" y="21" font-size="13" font-weight="600" fill="#F8FAFC">{node['title']}</text>
+            <text x="12" y="37" font-family="'SF Mono', 'Fira Code', monospace" font-size="8" fill="#94A3B8">{subtitle}</text>
+        </g>
+        """)
+
+    for node, ny in zip(right_nodes, right_ys):
+        paths_svg.append(
+            f'<path d="M 506 130 C 590 130, 590 {ny}, 640 {ny}" stroke="url(#swaram-flow)" stroke-width="2" fill="none" class="concept-edge" />'
+        )
+        subtitle = f"{node['wpm']} WPM • {node['speaker']} • {node['emotion']}" if node['wpm'] > 0 else f"{node['speaker']} • {node['emotion']}"
+        nodes_svg.append(f"""
+        <g class="concept-node" transform="translate(640, {ny - 24})">
+            <rect width="230" height="48" rx="8" fill="#151821" stroke="#262B38" stroke-width="1.2" class="concept-rect" />
+            <text x="12" y="21" font-size="13" font-weight="600" fill="#F8FAFC">{node['title']}</text>
+            <text x="12" y="37" font-family="'SF Mono', 'Fira Code', monospace" font-size="8" fill="#94A3B8">{subtitle}</text>
+        </g>
+        """)
+
+    svg_content = f"""<svg viewBox="0 0 920 260" width="100%" height="260" xmlns="http://www.w3.org/2000/svg" style="background: transparent; border-radius: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; max-height: 310px; width: 100%;">
+    <defs>
+        <linearGradient id="swaram-flow" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="{accent_hex}" stop-opacity="0.8" />
+            <stop offset="50%" stop-color="{accent_hex}" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="{accent_hex}" stop-opacity="0.15" />
+        </linearGradient>
+        <filter id="hub-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="6" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
+        <style>
+            .concept-node {{ cursor: pointer; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }}
+            .concept-node:hover .concept-rect {{ stroke: {accent_hex} !important; filter: drop-shadow(0 0 10px {accent_hex}66); }}
+            .concept-node:hover text {{ fill: #FFFFFF !important; }}
+            .concept-edge {{ stroke-dasharray: 6 3; animation: flow-dash 18s linear infinite; }}
+            @keyframes flow-dash {{ to {{ stroke-dashoffset: -100; }} }}
+        </style>
+    </defs>
+
+    <!-- Connector Paths -->
+    {''.join(paths_svg)}
+
+    <!-- Center Knowledge Hub -->
+    <g class="concept-hub" style="cursor: pointer;">
+        <circle cx="460" cy="130" r="54" fill="none" stroke="{accent_hex}" stroke-width="1.2" opacity="0.35">
+            <animate attributeName="r" values="50;58;50" dur="3.5s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.45;0.12;0.45" dur="3.5s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="460" cy="130" r="46" fill="#151821" stroke="{accent_hex}" stroke-width="2.5" filter="url(#hub-glow)" />
+        <text x="460" y="123" text-anchor="middle" font-family="'SF Mono', 'Fira Code', monospace" font-size="10.5" font-weight="700" fill="{accent_hex}">{hub_title}</text>
+        <text x="460" y="139" text-anchor="middle" font-family="'SF Mono', 'Fira Code', monospace" font-size="8" letter-spacing="0.12em" fill="#94A3B8">SEMANTIC CORE</text>
+    </g>
+
+    <!-- Radial Chapter & Speaker Nodes -->
+    {''.join(nodes_svg)}
+</svg>"""
+    return svg_content
+
+
 def render_export_buttons(payload: Dict[str, Any], audio_name: Optional[str] = None) -> None:
-    """Render JSON, TXT Show Notes, and SRT Subtitle download buttons."""
+    """Render JSON, Markdown Notes, Executive Dossier HTML, and SRT Subtitle download buttons."""
     st.markdown("<div style='height: 1.25rem;'></div>", unsafe_allow_html=True)
     st.markdown('<div class="hero-sub" style="margin-bottom: 0.65rem;">COGNITION EXPORT // CURRENT LANGUAGE</div>', unsafe_allow_html=True)
-    exp_col1, exp_col2, exp_col3 = st.columns(3)
+    exp_col1, exp_col2, exp_col3, exp_col4 = st.columns(4)
     base_name = os.path.splitext(audio_name or "stream")[0]
     lang_suffix = f"_{payload.get('metadata', {}).get('language_code', 'en')}"
     with exp_col1:
@@ -698,12 +871,22 @@ def render_export_buttons(payload: Dict[str, Any], audio_name: Optional[str] = N
             use_container_width=True,
         )
     with exp_col3:
+        st.download_button(
+            "DOWNLOAD DOSSIER (.HTML)",
+            data=generate_executive_html_report(payload),
+            file_name=f"swaram_{base_name}{lang_suffix}_dossier.html",
+            mime="text/html",
+            key="dl_dossier_export_row",
+            use_container_width=True,
+        )
+    with exp_col4:
         srt_subtitles = generate_srt_subtitles(payload.get("transcript", []))
         st.download_button(
             "DOWNLOAD .SRT",
             data=srt_subtitles,
             file_name=f"swaram_{base_name}{lang_suffix}.srt",
             mime="text/plain",
+            key="dl_srt_export_row",
             use_container_width=True,
         )
 
@@ -713,84 +896,131 @@ render_telemetry_bar = render_signal_ribbon
 render_speech_dynamics = lambda payload: None
 
 
-QUICK_LANGUAGE_PILLS = [
-    ("en", "EN • ENGLISH", "#6366F1"),
-    ("hi", "HI • हिन्दी (HINDI)", "#F59E0B"),
-    ("kn", "KN • ಕನ್ನಡ (KANNADA)", "#EF4444"),
-    ("es", "ES • ESPAÑOL", "#F97316"),
-    ("de", "DE • DEUTSCH", "#10B981"),
-    ("ja", "JA • 日本語 (JAPANESE)", "#EC4899"),
-    ("sw", "SW • KISWAHILI", "#06B6D4"),
-    ("la", "LA • LATINA", "#A855F7"),
-]
+def assign_speaker_turns(segments: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Assign speaker turn attribution across transcript segments.
+    Preserves existing seg['speaker'] if present. Otherwise infers turns
+    ('SPEAKER 01', 'SPEAKER 02', 'SPEAKER 03') using:
+      - Inter-segment pause gaps (> 1.0s)
+      - Vocal energy delta shifts (> 0.28)
+      - Q&A punctuation shifts (previous text ends with '?')
+    """
+    if not segments:
+        return []
+
+    speakers = ["SPEAKER 01", "SPEAKER 02", "SPEAKER 03"]
+    current_spk_idx = 0
+    annotated: List[Dict[str, Any]] = []
+
+    for i, seg in enumerate(segments):
+        s = dict(seg)
+        if s.get("speaker"):
+            annotated.append(s)
+            continue
+
+        if i > 0:
+            prev = annotated[i - 1]
+            prev_end = float(prev.get("end", 0.0))
+            curr_start = float(s.get("start", 0.0))
+            pause_gap = max(0.0, curr_start - prev_end)
+
+            prev_energy = float(prev.get("vocal_energy", 0.35))
+            curr_energy = float(s.get("vocal_energy", 0.35))
+            energy_shift = abs(curr_energy - prev_energy)
+
+            prev_text = str(prev.get("text", "")).strip()
+            is_question = prev_text.endswith("?")
+
+            trigger_turn = is_question or (pause_gap > 1.0) or (energy_shift > 0.28)
+
+            if trigger_turn:
+                if pause_gap > 2.5 and energy_shift > 0.35 and len(speakers) > 2:
+                    current_spk_idx = (current_spk_idx + 2) % len(speakers)
+                else:
+                    current_spk_idx = (current_spk_idx + 1) % 2
+
+        s["speaker"] = speakers[current_spk_idx]
+        annotated.append(s)
+
+    return annotated
+
+
+def render_action_bar(payload: Dict[str, Any], audio_name: Optional[str] = None) -> None:
+    """
+    Render clean, centered Action Bar featuring:
+    - Huge High-Contrast CTA (type="primary", complementary --toggle-contrast): OPEN FULL NOTES & MODULES
+    - Secondary buttons (--color-b): DOWNLOAD JSON, DOWNLOAD NOTES (.MD), DOWNLOAD .SRT
+    """
+    base_name = os.path.splitext(audio_name or "stream")[0]
+    lang_suffix = f"_{payload.get('metadata', {}).get('language_code', 'en')}"
+
+    st.markdown('<div class="action-bar-card">', unsafe_allow_html=True)
+    if st.button("OPEN FULL NOTES & MODULES", type="primary", key="toggle_notes_open", use_container_width=True):
+        st.session_state["show_notes_studio"] = True
+        st.rerun()
+
+    st.markdown('<div style="margin-top: 0.75rem;"></div>', unsafe_allow_html=True)
+    c_json, c_notes, c_dossier, c_srt = st.columns([1, 1.15, 1.25, 1], gap="small")
+    with c_json:
+        st.download_button(
+            "DOWNLOAD JSON",
+            data=json.dumps(payload, indent=2, ensure_ascii=False),
+            file_name=f"swaram_{base_name}{lang_suffix}.json",
+            mime="application/json",
+            key="dl_json_action_bar",
+            use_container_width=True,
+        )
+    with c_notes:
+        st.download_button(
+            "DOWNLOAD NOTES (.MD)",
+            data=generate_formatted_markdown_notes(payload),
+            file_name=f"swaram_{base_name}{lang_suffix}_notes.md",
+            mime="text/markdown",
+            key="dl_notes_action_bar",
+            use_container_width=True,
+        )
+    with c_dossier:
+        st.download_button(
+            "DOWNLOAD DOSSIER (.HTML)",
+            data=generate_executive_html_report(payload),
+            file_name=f"swaram_{base_name}{lang_suffix}_dossier.html",
+            mime="text/html",
+            key="dl_dossier_action_bar",
+            use_container_width=True,
+        )
+    with c_srt:
+        srt_subtitles = generate_srt_subtitles(payload.get("transcript", []))
+        st.download_button(
+            "DOWNLOAD .SRT",
+            data=srt_subtitles,
+            file_name=f"swaram_{base_name}{lang_suffix}.srt",
+            mime="text/plain",
+            key="dl_srt_action_bar",
+            use_container_width=True,
+        )
+    st.markdown('</div>', unsafe_allow_html=True)
 
 
 def render_language_studio_bar(current_lang: str, language_map: Dict[str, str]) -> str:
-    """
-    Render high-visibility Multilingual Cognition Studio bar with:
-    - Glowing container banner with active language status pill
-    - Row 1: 8 color-coded quick-switch pills with distinct glowing accents
-    - Row 2: Full 19-language selectbox dropdown synchronized bidirectionally.
-    """
+    """Render single clean 56-language selectbox dropdown without quick-pill clutter."""
     active_lang = st.session_state.get("selected_language", current_lang or "en")
-    active_label = language_map.get(active_lang, active_lang.upper())
+    options = list(language_map.keys()) if language_map else ["en"]
+    curr_idx = options.index(active_lang) if active_lang in options else 0
 
-    # Highlighted Container Banner Header
-    st.markdown(
-        f"""<div class="lang-studio-banner">
-    <div class="lang-studio-header">
-        <div class="lang-studio-title">🌐 MULTILINGUAL COGNITION ENGINE // SELECT OUTPUT SCRIPT</div>
-        <div class="lang-active-status-pill">ACTIVE: {active_label}</div>
-    </div>
-</div>""",
-        unsafe_allow_html=True,
+    def _on_dropdown_change():
+        chosen = st.session_state.get("lang_select_dropdown")
+        if chosen:
+            st.session_state["selected_language"] = chosen
+
+    st.selectbox(
+        "🌐 OUTPUT LANGUAGE (56 LANGUAGES)",
+        options=options,
+        index=curr_idx,
+        format_func=lambda c: f"{language_map.get(c, c)}",
+        key="lang_select_dropdown",
+        on_change=_on_dropdown_change,
+        label_visibility="collapsed",
     )
-
-    # Row 1: 8 Color-Coded Quick-Switch Pills
-    pill_cols = st.columns(len(QUICK_LANGUAGE_PILLS))
-    clicked_quick: Optional[str] = None
-    for idx, (code, label, _color) in enumerate(QUICK_LANGUAGE_PILLS):
-        with pill_cols[idx]:
-            is_active = (active_lang == code)
-            btn_type = "primary" if is_active else "secondary"
-            if st.button(label, key=f"lang_btn_{code}", type=btn_type, use_container_width=True):
-                clicked_quick = code
-
-    if clicked_quick and clicked_quick != active_lang:
-        st.session_state["selected_language"] = clicked_quick
-        st.session_state["lang_select_dropdown"] = clicked_quick
-        st.rerun()
-
-    # Row 2: Full 55+ Language Dropdown & Full-Screen Reader Toggle
-    drop_col, toggle_col = st.columns([5, 3])
-    with drop_col:
-        options = list(language_map.keys())
-        if "lang_select_dropdown" not in st.session_state or st.session_state["lang_select_dropdown"] not in options:
-            st.session_state["lang_select_dropdown"] = active_lang
-
-        def _on_dropdown_change():
-            chosen = st.session_state.get("lang_select_dropdown")
-            if chosen:
-                st.session_state["selected_language"] = chosen
-
-        st.markdown("<div style='height: 0.25rem;'></div>", unsafe_allow_html=True)
-        st.selectbox(
-            "ALL 55+ GLOBAL, INDIAN, AFRICAN & CLASSICAL LANGUAGES",
-            options=options,
-            format_func=lambda c: f"{language_map.get(c, c)}",
-            key="lang_select_dropdown",
-            on_change=_on_dropdown_change,
-        )
-
-    with toggle_col:
-        st.markdown("<div style='height: 0.25rem;'></div>", unsafe_allow_html=True)
-        is_fullscreen = st.session_state.get("fullscreen_reader", False)
-        toggle_label = "✕ EXIT FULL-SCREEN READER" if is_fullscreen else "⛶ EXPAND FULL-SCREEN NOTES & MODULES"
-        btn_type = "secondary" if is_fullscreen else "primary"
-        if st.button(toggle_label, key="toggle_fullscreen_reader_btn", type=btn_type, use_container_width=True):
-            st.session_state["fullscreen_reader"] = not is_fullscreen
-            st.rerun()
-
     return st.session_state.get("selected_language", active_lang)
 
 
@@ -798,13 +1028,16 @@ def render_fullscreen_notes_studio(
     data: Dict[str, Any],
     theme_mode: str = "dark",
     audio_name: Optional[str] = None,
+    language_map: Optional[Dict[str, str]] = None,
+    audio_path: Optional[str] = None,
 ) -> None:
     """
-    Render wide, distraction-free, high-legibility Full-Screen Editorial Notes & Modules Studio.
-    Contains 4 comprehensive modules:
+    Render wide, distraction-free, high-legibility Structured Notes & Modules Studio.
+    Contains:
+      - Unified Header Bar with title, single 56-language dropdown, and hide button
       - Module 01: Executive Synthesis & Key Takeaways
       - Module 02: Structured Chapter & Pacing Matrix (Interactive Table)
-      - Module 03: Affective Emotion Arc & Vocal Energy Trajectory (Altair chart)
+      - Module 03: Affective Emotion Arc & Vocal Energy Trajectory (Altair chart strictly in --color-c)
       - Module 04: Complete Annotated Transcript Notes with keyword search filter & export bar
     """
     brief = data.get("executive_brief", {})
@@ -814,17 +1047,68 @@ def render_fullscreen_notes_studio(
     tone = data.get("tone_summary", {})
     pacing = data.get("pacing", {})
 
-    accent_map = {"dark": "#6366F1", "light": "#2563EB", "vibrant": "#F43F5E"}
-    accent_hex = accent_map.get(theme_mode.lower(), "#6366F1")
+    accent_map = {"dark": "#FACC15", "light": "#D97706", "vibrant": "#FDE047"}
+    accent_hex = accent_map.get(theme_mode.lower(), "#FACC15")
+    annotated_transcript = assign_speaker_turns(transcript)
 
+    st.markdown('<span id="swaram-notes-active" style="display:none;position:absolute;width:0;height:0;"></span>', unsafe_allow_html=True)
     st.markdown('<div class="fullscreen-reader-container">', unsafe_allow_html=True)
+
+    # -------------------------------------------------------------------------
+    # UNIFIED STUDIO HEADER BAR // TITLE + 56-LANGUAGE SELECTOR + CLOSE CTA
+    # -------------------------------------------------------------------------
+    lang_dict = language_map or {}
+    options = list(lang_dict.keys()) if lang_dict else ["en"]
+    active_lang = st.session_state.get("selected_language", "en")
+    curr_idx = options.index(active_lang) if active_lang in options else 0
+
+    st.markdown(
+        """<div class="fullscreen-module-card" style="padding: 1.15rem 1.6rem; margin-bottom: 1.25rem;">""",
+        unsafe_allow_html=True,
+    )
+    hdr_col1, hdr_col2, hdr_col3 = st.columns([2.0, 1.8, 2.2], gap="medium")
+    with hdr_col1:
+        st.markdown(
+            f'<div style="font-family: \'SF Mono\', \'Fira Code\', monospace; font-size: 0.88rem; font-weight: 700; letter-spacing: 0.12em; color: var(--text-primary); display: flex; align-items: center; gap: 0.65rem; height: 100%; min-height: 62px;">'
+            f'<span class="module-icon-badge">{SVG_LAYERS}</span>'
+            f'<span>STRUCTURED COGNITIVE NOTES & MODULES</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+    with hdr_col2:
+        def _on_studio_lang_change():
+            chosen = st.session_state.get("studio_lang_select")
+            if chosen and chosen != st.session_state.get("selected_language"):
+                st.session_state["selected_language"] = chosen
+
+        st.selectbox(
+            "🌐 OUTPUT LANGUAGE (56 LANGUAGES)",
+            options=options,
+            index=curr_idx,
+            format_func=lambda c: lang_dict.get(c, c),
+            key="studio_lang_select",
+            on_change=_on_studio_lang_change,
+            label_visibility="collapsed",
+        )
+    with hdr_col3:
+        if st.button("CLOSE NOTES & RETURN TO METRICS", type="primary", key="toggle_notes_close", use_container_width=True):
+            st.session_state["show_notes_studio"] = False
+            st.rerun()
+
+    st.markdown('</div>', unsafe_allow_html=True)
+
+    # Sleek Single-Line Compact Studio Audio Strip
+    audio_target = audio_path or st.session_state.get("active_audio_path")
+    if audio_target and (isinstance(audio_target, bytes) or os.path.exists(str(audio_target))):
+        render_compact_audio_strip(audio_target, accent_color=accent_hex)
+        st.markdown('<div style="height: 0.65rem;"></div>', unsafe_allow_html=True)
 
     # -------------------------------------------------------------------------
     # MODULE 01 // EXECUTIVE SYNTHESIS & STRATEGIC TAKEAWAYS
     # -------------------------------------------------------------------------
     st.markdown(
-        """<div class="fullscreen-module-card">
-    <div class="fullscreen-module-header"><span>◈</span> MODULE 01 // EXECUTIVE SYNTHESIS & STRATEGIC TAKEAWAYS</div>""",
+        f"""<div class="fullscreen-module-card" id="module-01-brief">
+    <div class="fullscreen-module-header"><span class="module-icon-badge">{SVG_BOOK_OPEN}</span> MODULE 01 // EXECUTIVE SYNTHESIS & STRATEGIC TAKEAWAYS</div>""",
         unsafe_allow_html=True,
     )
     title = brief.get("title", f"Executive Synthesis // {meta.get('file_name', 'Audio Stream')}")
@@ -839,12 +1123,12 @@ def render_fullscreen_notes_studio(
     # Takeaways
     bullets = brief.get("summary_bullets", [])
     if bullets:
-        st.markdown('<div class="hero-sub" style="margin-bottom: 0.65rem; color: #A5B4FC;">CORE STRATEGIC TAKEAWAYS</div>', unsafe_allow_html=True)
+        st.markdown('<div class="hero-sub" style="margin-bottom: 0.65rem; color: var(--text-muted);">CORE STRATEGIC TAKEAWAYS</div>', unsafe_allow_html=True)
         bullet_htmls = []
         for i, b in enumerate(bullets, 1):
             bullet_htmls.append(
                 f'<div class="fullscreen-bullet-card">'
-                f'<div class="brief-bullet-pill">[{i:02d}]</div>'
+                f'<div class="brief-bullet-pill">{i:02d}</div>'
                 f'<div class="fullscreen-bullet-text">{b}</div>'
                 f'</div>'
             )
@@ -856,14 +1140,36 @@ def render_fullscreen_notes_studio(
         st.markdown('<div class="hero-sub" style="margin-top: 1.25rem; margin-bottom: 0.65rem; color: #A5B4FC;">STRATEGIC PULL-QUOTES & INFLECTIONS</div>', unsafe_allow_html=True)
         quote_htmls = []
         for q in pull_quotes:
-            q_start = format_timestamp(float(q.get("start", 0.0)))
-            q_em = q.get("emotion", "NEUTRAL").upper()
+            q_start_sec = float(q.get("start", 0.0))
+            q_start = format_timestamp(q_start_sec)
+            q_em = str(q.get("emotion", "neutral")).upper()
+            q_spk = q.get("speaker")
+            if not q_spk:
+                for s in annotated_transcript:
+                    if abs(float(s.get("start", 0.0)) - q_start_sec) < 1.5:
+                        q_spk = s.get("speaker", "SPEAKER 01")
+                        break
+                if not q_spk:
+                    q_spk = "SPEAKER 01"
+
+            em_color = EMOTION_COLORS.get(q_em.lower(), accent_hex)
             quote_htmls.append(
-                f'<div class="fullscreen-callout">'
+                f'<div class="fullscreen-callout speaker-utterance" data-speaker="{q_spk}" data-confidence="0.95" data-tone="{q_em}">'
+                f'<div class="speaker-hover-tooltip">{SVG_MIC} {q_spk} • ACTIVE VOICE</div>'
                 f'<div style="font-family: monospace; font-size: 0.72rem; letter-spacing: 0.12em; font-weight: 700; color: {accent_hex}; margin-bottom: 0.4rem;">'
                 f'TIMESTAMP: {q_start} • DETECTED TONE: {q_em}'
                 f'</div>'
                 f'“{q.get("quote", "")}”'
+                f'<div class="speaker-pinned-bar">'
+                f'<div style="font-family: \'SF Mono\', monospace; font-size: 0.74rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">'
+                f'<span>{SVG_MIC} SPOKEN BY: <strong style="color: var(--color-c);">{q_spk}</strong></span>'
+                f'<span style="color: var(--text-muted);">|</span>'
+                f'<span>TONE: <strong style="color: {em_color};">{q_em}</strong></span>'
+                f'<span style="color: var(--text-muted);">|</span>'
+                f'<span>TIMESTAMP: [{q_start}]</span>'
+                f'</div>'
+                f'<button class="play-chapter-btn" style="padding: 0.2rem 0.65rem; font-size: 0.7rem;" onclick="event.stopPropagation();if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({q_start_sec});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({q_start_sec});}}">▶ JUMP TO AUDIO</button>'
+                f'</div>'
                 f'</div>'
             )
         st.markdown("".join(quote_htmls), unsafe_allow_html=True)
@@ -874,10 +1180,12 @@ def render_fullscreen_notes_studio(
     # MODULE 02 // STRUCTURED CHAPTER & PACING MATRIX
     # -------------------------------------------------------------------------
     st.markdown(
-        """<div class="fullscreen-module-card">
-    <div class="fullscreen-module-header"><span>◈</span> MODULE 02 // STRUCTURED CHAPTER & PACING MATRIX (INTERACTIVE TABLE)</div>""",
+        f"""<div class="fullscreen-module-card" id="module-02-chapters">
+    <div class="fullscreen-module-header"><span class="module-icon-badge">{SVG_TABLE}</span> MODULE 02 // STRUCTURED CHAPTER & PACING MATRIX (INTERACTIVE TABLE)</div>""",
         unsafe_allow_html=True,
     )
+    st.markdown(render_concept_network_svg(data, accent_hex), unsafe_allow_html=True)
+    st.markdown('<div style="height: 0.85rem;"></div>', unsafe_allow_html=True)
 
     if chapters:
         # Chapter Jump Bar
@@ -898,7 +1206,7 @@ def render_fullscreen_notes_studio(
             if st.button("▶ PLAY SELECTED CHAPTER", type="secondary", key="fs_btn_play_ch", use_container_width=True):
                 seek_time = float(chapters[selected_ch_idx].get("start", 0.0))
                 st.components.v1.html(
-                    f"<script>if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({seek_time});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({seek_time});}}</script>",
+                    f"<script>if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({seek_time});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({seek_time});}}</script>",
                     height=0,
                     width=0,
                 )
@@ -966,8 +1274,8 @@ def render_fullscreen_notes_studio(
     # MODULE 03 // AFFECTIVE & ACOUSTIC VISUALIZATION
     # -------------------------------------------------------------------------
     st.markdown(
-        """<div class="fullscreen-module-card">
-    <div class="fullscreen-module-header"><span>◈</span> MODULE 03 // AFFECTIVE EMOTION ARC & VOCAL ENERGY TRAJECTORY</div>""",
+        f"""<div class="fullscreen-module-card" id="module-03-charts">
+    <div class="fullscreen-module-header"><span class="module-icon-badge">{SVG_ACTIVITY}</span> MODULE 03 // AFFECTIVE EMOTION ARC & VOCAL ENERGY TRAJECTORY</div>""",
         unsafe_allow_html=True,
     )
 
@@ -988,16 +1296,9 @@ def render_fullscreen_notes_studio(
             })
         df = pd.DataFrame(chart_data)
 
-        # Altair Vocal Energy & Emotion Chart
-        color_scale = alt.Scale(
-            domain=["JOY", "SURPRISE", "NEUTRAL", "SADNESS", "ANGER", "FEAR", "DISGUST"],
-            range=["#10B981", "#F59E0B", "#64748B", "#3B82F6", "#EF4444", "#EC4899", "#8B5CF6"],
-        )
-
-        energy_bars = alt.Chart(df).mark_bar(opacity=0.75, cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
+        energy_bars = alt.Chart(df).mark_bar(opacity=0.7, color=accent_hex, cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
             x=alt.X("Index:O", title="Segment Sequence #", axis=alt.Axis(labelAngle=0, labelColor="#94A3B8", titleColor="#CBD5E1")),
             y=alt.Y("Vocal Energy (%):Q", title="Normalized Acoustic Energy (%)", scale=alt.Scale(domain=[0, 100]), axis=alt.Axis(labelColor="#94A3B8", titleColor="#CBD5E1")),
-            color=alt.Color("Emotion:N", scale=color_scale, legend=alt.Legend(title="Detected Tone", orient="top", labelColor="#CBD5E1", titleColor="#CBD5E1")),
             tooltip=["Timestamp:N", "Emotion:N", "Confidence (%):Q", "Vocal Energy (%):Q", "Text:N"],
         ).properties(height=260)
 
@@ -1017,17 +1318,19 @@ def render_fullscreen_notes_studio(
         st.altair_chart(combined_chart, use_container_width=True)
 
         # Emotion Distribution Mini Bar
-        st.markdown('<div class="hero-sub" style="margin-top: 1rem; margin-bottom: 0.5rem; color: #A5B4FC;">STREAM-WIDE EMOTIONAL DISTRIBUTION</div>', unsafe_allow_html=True)
+        st.markdown('<div class="hero-sub" style="margin-top: 1rem; margin-bottom: 0.5rem; color: var(--text-muted);">STREAM-WIDE EMOTIONAL DISTRIBUTION</div>', unsafe_allow_html=True)
         tone_dist = tone.get("emotion_distribution", {})
         if tone_dist:
             dist_data = [{"Emotion": k.upper(), "Frequency (%)": round(v * 100, 1)} for k, v in tone_dist.items()]
             dist_df = pd.DataFrame(dist_data)
-            dist_chart = alt.Chart(dist_df).mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4).encode(
+            dist_chart = alt.Chart(dist_df).mark_bar(color=accent_hex, cornerRadiusTopRight=4, cornerRadiusBottomRight=4).encode(
                 y=alt.Y("Emotion:N", title=None, sort="-x", axis=alt.Axis(labelColor="#CBD5E1")),
                 x=alt.X("Frequency (%):Q", title="% of Audio Duration", scale=alt.Scale(domain=[0, 100]), axis=alt.Axis(labelColor="#94A3B8", titleColor="#CBD5E1")),
-                color=alt.Color("Emotion:N", scale=color_scale, legend=None),
                 tooltip=["Emotion:N", "Frequency (%):Q"],
-            ).properties(height=160).configure_view(strokeWidth=0, fill="transparent")
+            ).properties(
+                height=115,
+                padding={"top": 12, "bottom": 28, "left": 10, "right": 16},
+            ).configure_view(strokeWidth=0, fill="transparent")
             st.altair_chart(dist_chart, use_container_width=True)
     else:
         st.info("No transcript segments available for acoustic plotting.")
@@ -1038,8 +1341,8 @@ def render_fullscreen_notes_studio(
     # MODULE 04 // COMPLETE ANNOTATED TRANSCRIPT NOTES
     # -------------------------------------------------------------------------
     st.markdown(
-        """<div class="fullscreen-module-card">
-    <div class="fullscreen-module-header"><span>◈</span> MODULE 04 // COMPLETE ANNOTATED TRANSCRIPT NOTES</div>""",
+        f"""<div class="fullscreen-module-card" id="module-04-transcript">
+    <div class="fullscreen-module-header"><span class="module-icon-badge">{SVG_MESSAGE_SQUARE}</span> MODULE 04 // COMPLETE ANNOTATED TRANSCRIPT NOTES</div>""",
         unsafe_allow_html=True,
     )
 
@@ -1052,12 +1355,12 @@ def render_fullscreen_notes_studio(
 
     clean_fs_query = fs_query.strip().lower()
     filtered_segs = [
-        s for s in transcript
-        if not clean_fs_query or clean_fs_query in str(s.get("text", "")).lower() or clean_fs_query in str(s.get("emotion", "")).lower()
+        s for s in annotated_transcript
+        if not clean_fs_query or clean_fs_query in str(s.get("text", "")).lower() or clean_fs_query in str(s.get("emotion", "")).lower() or clean_fs_query in str(s.get("speaker", "")).lower()
     ]
 
     st.markdown(
-        f'<div class="hero-sub" style="margin-bottom: 0.85rem; color: #94A3B8;">SHOWING {len(filtered_segs)} OF {len(transcript)} TRANSCRIPT SEGMENTS</div>',
+        f'<div class="hero-sub" style="margin-bottom: 0.85rem; color: #94A3B8;">SHOWING {len(filtered_segs)} OF {len(annotated_transcript)} TRANSCRIPT SEGMENTS</div>',
         unsafe_allow_html=True,
     )
 
@@ -1065,37 +1368,135 @@ def render_fullscreen_notes_studio(
     for s in filtered_segs:
         s_start = float(s.get("start", 0.0))
         ts_label = format_timestamp(s_start)
-        s_em = s.get("emotion", "neutral")
+        s_em = str(s.get("emotion", "neutral"))
         s_conf = float(s.get("confidence", 0.5))
         pill_html = get_emotion_pill_html(s_em, s_conf)
         energy_pct = int(round(float(s.get("vocal_energy", 0.35)) * 100))
         intensity = s.get("vocal_intensity", "MODERATE")
         diss = str(s.get("dissonance_type", "ALIGNED"))
+        s_spk = s.get("speaker", "SPEAKER 01")
+        em_color = EMOTION_COLORS.get(s_em.lower(), accent_hex)
 
         diss_badge = ""
         if diss != "ALIGNED":
             diss_badge = f'<span style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #F59E0B; font-family: monospace; font-size: 0.68rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700;">⚡ {diss}</span>'
 
         trans_blocks.append(
-            f'<div class="fullscreen-trans-block">'
+            f'<div class="fullscreen-trans-block speaker-utterance" data-speaker="{s_spk}" data-confidence="{s_conf:.2f}" data-tone="{s_em.upper()}">'
+            f'<div class="speaker-hover-tooltip">{SVG_MIC} {s_spk} • ACTIVE VOICE</div>'
             f'<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem;">'
             f'<div style="display: flex; align-items: center; gap: 0.5rem;">'
-            f'<span class="timestamp-badge" style="cursor: pointer;" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({s_start});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({s_start});}}">▶ {ts_label}</span>'
+            f'<span class="timestamp-badge" style="cursor: pointer;" onclick="if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({s_start});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({s_start});}}">▶ {ts_label}</span>'
             f'{pill_html}'
             f'<span style="font-family: monospace; font-size: 0.68rem; color: #A5B4FC; background: rgba(99, 102, 241, 0.1); padding: 0.2rem 0.45rem; border-radius: 4px; border: 1px solid rgba(99, 102, 241, 0.25);">ENERGY: {energy_pct}% • {intensity}</span>'
             f'{diss_badge}'
             f'</div>'
-            f'<button class="play-chapter-btn" style="padding: 0.2rem 0.65rem; font-size: 0.7rem;" onclick="if(window.parent.__SWARAM_SEEK__){{window.parent.__SWARAM_SEEK__({s_start});}}else if(window.__SWARAM_SEEK__){{window.__SWARAM_SEEK__({s_start});}}">▶ JUMP</button>'
+            f'<button class="play-chapter-btn" style="padding: 0.2rem 0.65rem; font-size: 0.7rem;" onclick="if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({s_start});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({s_start});}}">▶ JUMP</button>'
             f'</div>'
             f'<div class="fullscreen-trans-text">{s.get("text", "")}</div>'
+            f'<div class="speaker-pinned-bar">'
+            f'<div style="font-family: \'SF Mono\', monospace; font-size: 0.74rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">'
+            f'<span>{SVG_MIC} SPOKEN BY: <strong style="color: var(--color-c);">{s_spk}</strong></span>'
+            f'<span style="color: var(--text-muted);">|</span>'
+            f'<span>TONE: <strong style="color: {em_color};">{s_em.upper()}</strong></span>'
+            f'<span style="color: var(--text-muted);">|</span>'
+            f'<span>TIMESTAMP: [{ts_label}]</span>'
+            f'</div>'
+            f'<button class="play-chapter-btn" style="padding: 0.25rem 0.75rem; font-size: 0.72rem;" onclick="event.stopPropagation();if(window.parent&&typeof window.parent.__SWARAM_SEEK__===\'function\'){{window.parent.__SWARAM_SEEK__({s_start});}}else if(typeof window.__SWARAM_SEEK__===\'function\'){{window.__SWARAM_SEEK__({s_start});}}">▶ JUMP TO AUDIO</button>'
+            f'</div>'
             f'</div>'
         )
 
-    st.markdown(f'<div style="max-height: 720px; overflow-y: auto; padding-right: 0.5rem;">{"".join(trans_blocks)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div style="max-height: 720px; overflow-y: auto; overflow-x: hidden; padding-top: 18px; padding-right: 0.5rem;">{"".join(trans_blocks)}</div>', unsafe_allow_html=True)
 
     # Export Buttons
+    st.markdown('<div style="margin-bottom: 72px;">', unsafe_allow_html=True)
     render_export_buttons(data, audio_name)
+    st.markdown('</div>', unsafe_allow_html=True)
 
     st.markdown('</div>', unsafe_allow_html=True)
+
+    # Floating Quick-Jump Icon Dock
+    dock_html = f"""
+    <div class="swaram-floating-dock">
+        <a href="#module-01-brief" class="floating-icon-btn" title="Module 01: Executive Brief">{SVG_BOOK_OPEN}<span>01 Brief</span></a>
+        <a href="#module-02-chapters" class="floating-icon-btn" title="Module 02: Chapter Matrix">{SVG_TABLE}<span>02 Chapters</span></a>
+        <a href="#module-03-charts" class="floating-icon-btn" title="Module 03: Emotion & Acoustic Charts">{SVG_ACTIVITY}<span>03 Charts</span></a>
+        <a href="#module-04-transcript" class="floating-icon-btn" title="Module 04: Annotated Transcript">{SVG_MESSAGE_SQUARE}<span>04 Transcript</span></a>
+        <a href="#top" class="floating-icon-btn" title="Scroll to Top" onclick="event.preventDefault();if(window.parent){{window.parent.scrollTo({{top: 0, behavior: 'smooth'}});}}else{{window.scrollTo({{top: 0, behavior: 'smooth'}});}}">{SVG_ARROW_UP}<span>↑ SCROLL TO TOP</span></a>
+    </div>
+    """
+    st.markdown(dock_html, unsafe_allow_html=True)
     st.markdown('</div>', unsafe_allow_html=True)
+
+    # Inject interactive speaker click & sync handler + smooth scroll dock handlers
+    st.components.v1.html(
+        """
+        <script>
+        (function() {
+            function setupInteractions() {
+                var doc = window.parent.document;
+                if (!doc) return;
+
+                // 1. Speaker utterance interactions
+                var utterances = doc.querySelectorAll('.speaker-utterance');
+                utterances.forEach(function(el) {
+                    if (el.dataset.speakerBound === 'true') return;
+                    el.dataset.speakerBound = 'true';
+                    el.addEventListener('click', function(e) {
+                        if (e.target.closest('button') || e.target.closest('a') || e.target.closest('input')) return;
+                        var bar = el.querySelector('.speaker-pinned-bar');
+                        if (!bar) return;
+                        var isOpen = bar.style.display === 'flex';
+                        var targetSpk = el.getAttribute('data-speaker');
+
+                        if (isOpen) {
+                            bar.style.display = 'none';
+                            doc.querySelectorAll('.speaker-utterance').forEach(function(other) {
+                                other.classList.remove('speaker-linked-highlight');
+                            });
+                        } else {
+                            bar.style.display = 'flex';
+                            doc.querySelectorAll('.speaker-utterance').forEach(function(other) {
+                                if (other.getAttribute('data-speaker') === targetSpk) {
+                                    other.classList.add('speaker-linked-highlight');
+                                } else {
+                                    other.classList.remove('speaker-linked-highlight');
+                                }
+                            });
+                        }
+                    });
+                });
+
+                // 2. Floating dock smooth scroll binding
+                var dockLinks = doc.querySelectorAll('.swaram-floating-dock a.floating-icon-btn');
+                dockLinks.forEach(function(link) {
+                    if (link.dataset.dockBound === 'true') return;
+                    link.dataset.dockBound = 'true';
+                    link.addEventListener('click', function(e) {
+                        var href = link.getAttribute('href');
+                        if (!href || !href.startsWith('#')) return;
+                        e.preventDefault();
+                        if (href === '#top') {
+                            window.parent.scrollTo({ top: 0, behavior: 'smooth' });
+                        } else {
+                            var targetId = href.substring(1);
+                            var targetEl = doc.getElementById(targetId);
+                            if (targetEl) {
+                                targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }
+                        }
+                    });
+                });
+            }
+
+            setupInteractions();
+            setTimeout(setupInteractions, 300);
+            setTimeout(setupInteractions, 1000);
+        })();
+        </script>
+        """,
+        height=0,
+        width=0,
+    )
 
