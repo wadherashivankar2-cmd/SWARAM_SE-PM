@@ -9,64 +9,79 @@ import streamlit as st
 
 THEME_PALETTES: Dict[str, Dict[str, str]] = {
     "dark": {
-        "bg": "#090909",
-        "body_bg": "#090909",
-        "surface": "rgba(11, 11, 16, 0.80)",
-        "surface_border": "rgba(99, 102, 241, 0.24)",
-        "surface_border_hover": "rgba(99, 102, 241, 0.48)",
-        "text_primary": "#F7F9FA",
+        "color_a": "#090A0F",
+        "color_b": "#131622",
+        "color_b_border": "#1F2437",
+        "color_c": "#6366F1",
+        "color_c_glow": "rgba(99, 102, 241, 0.22)",
+        "text_primary": "#F8FAFC",
         "text_muted": "#94A3B8",
+        "bg": "#090A0F",
+        "body_bg": "#090A0F",
+        "surface": "#131622",
+        "surface_border": "#1F2437",
+        "surface_border_hover": "rgba(99, 102, 241, 0.48)",
         "accent_gradient": "linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)",
-        "accent_glow": "rgba(99, 102, 241, 0.38)",
-        "accent_glow_hover": "rgba(139, 92, 246, 0.55)",
+        "accent_glow": "rgba(99, 102, 241, 0.22)",
+        "accent_glow_hover": "rgba(99, 102, 241, 0.45)",
         "card_shadow": "0 8px 24px rgba(0, 0, 0, 0.45)",
-        "sidebar_bg": "rgba(9, 9, 12, 0.94)",
-        "input_bg": "rgba(9, 9, 9, 0.78)",
-        "select_bg": "rgba(13, 13, 18, 0.88)",
-        "badge_bg": "rgba(99, 102, 241, 0.08)",
-        "badge_border": "rgba(99, 102, 241, 0.28)",
+        "sidebar_bg": "#090A0F",
+        "input_bg": "#131622",
+        "select_bg": "#131622",
+        "badge_bg": "rgba(99, 102, 241, 0.12)",
+        "badge_border": "rgba(99, 102, 241, 0.35)",
         "badge_color": "#A5B4FC",
         "sonar_dot": "#6366F1",
     },
     "light": {
-        "bg": "#F4F6FB",
-        "body_bg": "#F4F6FB",
-        "surface": "rgba(255, 255, 255, 0.86)",
-        "surface_border": "rgba(79, 70, 229, 0.18)",
-        "surface_border_hover": "rgba(79, 70, 229, 0.42)",
+        "color_a": "#F6F5F0",
+        "color_b": "#FFFFFF",
+        "color_b_border": "#E2E0D8",
+        "color_c": "#2563EB",
+        "color_c_glow": "rgba(37, 99, 235, 0.22)",
         "text_primary": "#0F172A",
         "text_muted": "#475569",
-        "accent_gradient": "linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)",
-        "accent_glow": "rgba(79, 70, 229, 0.28)",
-        "accent_glow_hover": "rgba(124, 58, 237, 0.45)",
+        "bg": "#F6F5F0",
+        "body_bg": "#F6F5F0",
+        "surface": "#FFFFFF",
+        "surface_border": "#E2E0D8",
+        "surface_border_hover": "rgba(37, 99, 235, 0.42)",
+        "accent_gradient": "linear-gradient(135deg, #2563EB 0%, #3B82F6 100%)",
+        "accent_glow": "rgba(37, 99, 235, 0.22)",
+        "accent_glow_hover": "rgba(37, 99, 235, 0.45)",
         "card_shadow": "0 8px 30px rgba(15, 23, 42, 0.06)",
-        "sidebar_bg": "rgba(248, 250, 252, 0.94)",
-        "input_bg": "rgba(255, 255, 255, 0.92)",
-        "select_bg": "rgba(255, 255, 255, 0.95)",
-        "badge_bg": "rgba(79, 70, 229, 0.08)",
-        "badge_border": "rgba(79, 70, 229, 0.28)",
-        "badge_color": "#4F46E5",
-        "sonar_dot": "#4F46E5",
+        "sidebar_bg": "#F6F5F0",
+        "input_bg": "#FFFFFF",
+        "select_bg": "#FFFFFF",
+        "badge_bg": "rgba(37, 99, 235, 0.10)",
+        "badge_border": "rgba(37, 99, 235, 0.30)",
+        "badge_color": "#2563EB",
+        "sonar_dot": "#2563EB",
     },
     "vibrant": {
-        "bg": "#060312",
-        "body_bg": "radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.14) 0%, transparent 40%), radial-gradient(circle at 20% 80%, rgba(6, 182, 212, 0.12) 0%, transparent 45%), #060312",
-        "surface": "rgba(18, 10, 36, 0.78)",
-        "surface_border": "rgba(236, 72, 153, 0.35)",
-        "surface_border_hover": "rgba(6, 182, 212, 0.60)",
-        "text_primary": "#FFFFFF",
+        "color_a": "#0D0914",
+        "color_b": "#191226",
+        "color_b_border": "#2D2142",
+        "color_c": "#F43F5E",
+        "color_c_glow": "rgba(244, 63, 94, 0.22)",
+        "text_primary": "#FFF1F2",
         "text_muted": "#CBD5E1",
-        "accent_gradient": "linear-gradient(135deg, #EC4899 0%, #8B5CF6 50%, #06B6D4 100%)",
-        "accent_glow": "rgba(236, 72, 153, 0.45)",
-        "accent_glow_hover": "rgba(6, 182, 212, 0.60)",
-        "card_shadow": "0 10px 32px rgba(236, 72, 153, 0.14)",
-        "sidebar_bg": "rgba(14, 8, 28, 0.94)",
-        "input_bg": "rgba(20, 10, 40, 0.82)",
-        "select_bg": "rgba(24, 12, 48, 0.90)",
-        "badge_bg": "rgba(236, 72, 153, 0.12)",
-        "badge_border": "rgba(236, 72, 153, 0.40)",
-        "badge_color": "#F472B6",
-        "sonar_dot": "#EC4899",
+        "bg": "#0D0914",
+        "body_bg": "#0D0914",
+        "surface": "#191226",
+        "surface_border": "#2D2142",
+        "surface_border_hover": "rgba(244, 63, 94, 0.48)",
+        "accent_gradient": "linear-gradient(135deg, #F43F5E 0%, #FB7185 100%)",
+        "accent_glow": "rgba(244, 63, 94, 0.22)",
+        "accent_glow_hover": "rgba(244, 63, 94, 0.45)",
+        "card_shadow": "0 10px 32px rgba(244, 63, 94, 0.14)",
+        "sidebar_bg": "#0D0914",
+        "input_bg": "#191226",
+        "select_bg": "#191226",
+        "badge_bg": "rgba(244, 63, 94, 0.12)",
+        "badge_border": "rgba(244, 63, 94, 0.38)",
+        "badge_color": "#FDA4AF",
+        "sonar_dot": "#F43F5E",
     },
 }
 
@@ -80,32 +95,40 @@ def generate_theme_css(theme_mode: str = "dark", font_scale: float = 1.02) -> st
 @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 :root {{
-    --swaram-bg: {p['bg']};
-    --swaram-body-bg: {p['body_bg']};
-    --swaram-surface: {p['surface']};
-    --swaram-surface-border: {p['surface_border']};
+    --color-a: {p['color_a']};
+    --color-b: {p['color_b']};
+    --color-b-border: {p['color_b_border']};
+    --color-c: {p['color_c']};
+    --color-c-glow: {p['color_c_glow']};
+    --text-primary: {p['text_primary']};
+    --text-muted: {p['text_muted']};
+
+    --swaram-bg: {p['color_a']};
+    --swaram-body-bg: {p['color_a']};
+    --swaram-surface: {p['color_b']};
+    --swaram-surface-border: {p['color_b_border']};
     --swaram-surface-border-hover: {p['surface_border_hover']};
     --swaram-text-primary: {p['text_primary']};
     --swaram-text-muted: {p['text_muted']};
     --swaram-accent-gradient: {p['accent_gradient']};
-    --swaram-accent-glow: {p['accent_glow']};
+    --swaram-accent-glow: {p['color_c_glow']};
     --swaram-accent-glow-hover: {p['accent_glow_hover']};
     --swaram-card-shadow: {p['card_shadow']};
-    --swaram-sidebar-bg: {p['sidebar_bg']};
-    --swaram-input-bg: {p['input_bg']};
-    --swaram-select-bg: {p['select_bg']};
+    --swaram-sidebar-bg: {p['color_a']};
+    --swaram-input-bg: {p['color_b']};
+    --swaram-select-bg: {p['color_b']};
     --swaram-badge-bg: {p['badge_bg']};
     --swaram-badge-border: {p['badge_border']};
     --swaram-badge-color: {p['badge_color']};
-    --swaram-sonar-dot: {p['sonar_dot']};
+    --swaram-sonar-dot: {p['color_c']};
     --swaram-font-scale: {safe_font_scale}rem;
 }}
 
 /* Canvas & Global Reset */
 html, body {{
-    background-color: var(--swaram-bg) !important;
-    background: var(--swaram-body-bg) !important;
-    color: var(--swaram-text-primary) !important;
+    background-color: var(--color-a) !important;
+    background: var(--color-a) !important;
+    color: var(--text-primary) !important;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -122,7 +145,7 @@ html, body {{
     padding-top: 1.5rem !important;
     padding-bottom: 3.5rem !important;
     max-width: 1200px !important;
-    color: var(--swaram-text-primary) !important;
+    color: var(--text-primary) !important;
 }}
 
 /* Hide Streamlit Component Iframe footprint */
@@ -334,15 +357,15 @@ div[data-testid="stFileUploadDropzone"],
 }}
 
 .chapter-title {{
-    font-size: 1.15rem;
-    font-weight: 600;
+    font-size: 1.35rem;
+    font-weight: 700;
     color: var(--swaram-text-primary) !important;
     margin: 0.25rem 0 0.5rem 0;
 }}
 
 .chapter-text {{
-    font-size: calc(var(--swaram-font-scale) * 0.92) !important;
-    line-height: 1.55;
+    font-size: calc(var(--swaram-font-scale) * 1.05) !important;
+    line-height: 1.65;
     color: var(--swaram-text-primary) !important;
     margin-bottom: 0.65rem;
 }}
@@ -396,7 +419,7 @@ div[data-testid="stFileUploadDropzone"],
 
 /* Highlighted Editorial Hero (Tier 2) */
 .editorial-brief-hero {{
-    border-left: 3px solid var(--swaram-sonar-dot) !important;
+    border-left: 3px solid var(--color-c) !important;
     border-radius: 12px !important;
     padding: 1.6rem 2rem !important;
     margin-top: 1.25rem !important;
@@ -415,9 +438,9 @@ div[data-testid="stFileUploadDropzone"],
 }}
 
 .brief-bullet-pill {{
-    background: var(--swaram-badge-bg);
-    border: 1px solid var(--swaram-surface-border);
-    color: var(--swaram-badge-color);
+    background: var(--color-c) !important;
+    border: 1px solid var(--color-c) !important;
+    color: #FFFFFF !important;
     font-family: 'SF Mono', 'Fira Code', monospace;
     font-weight: 700;
     font-size: 0.78rem;
@@ -428,8 +451,8 @@ div[data-testid="stFileUploadDropzone"],
 }}
 
 .brief-bullet-text {{
-    font-size: calc(var(--swaram-font-scale) * 1.0) !important;
-    line-height: 1.7;
+    font-size: calc(var(--swaram-font-scale) * 1.08) !important;
+    line-height: 1.75;
     color: var(--swaram-text-primary) !important;
 }}
 
@@ -450,8 +473,8 @@ div[data-testid="stFileUploadDropzone"],
 }}
 
 .editorial-chapter-text {{
-    font-size: calc(var(--swaram-font-scale) * 1.0) !important;
-    line-height: 1.7;
+    font-size: calc(var(--swaram-font-scale) * 1.08) !important;
+    line-height: 1.75;
     color: var(--swaram-text-primary) !important;
     margin-bottom: 0.75rem;
 }}
@@ -507,10 +530,10 @@ button[kind="primary"],
 div[data-testid="stButton"] > button[kind="primary"],
 div[data-testid="stButton"] > button[data-testid="baseButton-primary"],
 div.stButton > button[kind="primary"] {{
-    background: var(--swaram-accent-gradient) !important;
+    background: var(--color-c) !important;
     color: #FFFFFF !important;
     border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 28px var(--swaram-accent-glow) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 28px var(--color-c-glow) !important;
 }}
 
 button[kind="primary"]:hover,
@@ -518,8 +541,8 @@ div[data-testid="stButton"] > button[kind="primary"]:hover,
 div[data-testid="stButton"] > button[data-testid="baseButton-primary"]:hover,
 div.stButton > button[kind="primary"]:hover {{
     transform: translateY(-2px) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 36px var(--swaram-accent-glow-hover) !important;
-    filter: brightness(1.08) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 36px var(--color-c-glow) !important;
+    filter: brightness(1.1) !important;
     color: #FFFFFF !important;
 }}
 
@@ -536,9 +559,9 @@ div[data-testid="stButton"] > button[kind="secondary"],
 div[data-testid="stDownloadButton"] > button,
 div.stButton > button[kind="secondary"],
 div.stDownloadButton > button {{
-    background: var(--swaram-surface) !important;
-    color: var(--swaram-text-primary) !important;
-    border: 1px solid var(--swaram-surface-border) !important;
+    background: var(--color-b) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--color-b-border) !important;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15) !important;
 }}
 
@@ -548,13 +571,13 @@ div[data-testid="stDownloadButton"] > button:hover,
 div.stButton > button[kind="secondary"]:hover,
 div.stDownloadButton > button:hover {{
     transform: translateY(-2px) !important;
-    border-color: var(--swaram-surface-border-hover) !important;
-    color: var(--swaram-text-primary) !important;
+    border-color: var(--color-c) !important;
+    color: var(--text-primary) !important;
 }}
 
 button[kind="secondary"] p,
 div[data-testid="stDownloadButton"] > button p {{
-    color: var(--swaram-text-primary) !important;
+    color: var(--text-primary) !important;
 }}
 
 /* =========================================================================
@@ -563,64 +586,64 @@ div[data-testid="stDownloadButton"] > button p {{
 
 /* Inputs & Dropdowns */
 div[data-testid="stTextInput"] input {{
-    background-color: var(--swaram-input-bg) !important;
+    background-color: var(--color-b) !important;
     backdrop-filter: blur(8px) !important;
-    border: 1px solid var(--swaram-surface-border) !important;
-    color: var(--swaram-text-primary) !important;
+    border: 1px solid var(--color-b-border) !important;
+    color: var(--text-primary) !important;
     font-family: 'SF Mono', 'Fira Code', monospace !important;
     font-size: 0.85rem !important;
     border-radius: 6px !important;
 }}
 
 div[data-testid="stTextInput"] input:focus {{
-    border-color: var(--swaram-sonar-dot) !important;
-    box-shadow: 0 0 10px var(--swaram-accent-glow) !important;
+    border-color: var(--color-c) !important;
+    box-shadow: 0 0 10px var(--color-c-glow) !important;
 }}
 
 div[data-baseweb="select"] > div {{
-    background-color: var(--swaram-select-bg) !important;
-    border: 1px solid var(--swaram-surface-border) !important;
-    color: var(--swaram-text-primary) !important;
+    background-color: var(--color-b) !important;
+    border: 1px solid var(--color-b-border) !important;
+    color: var(--text-primary) !important;
 }}
 
 div[data-baseweb="select"] * {{
-    color: var(--swaram-text-primary) !important;
+    color: var(--text-primary) !important;
 }}
 
 div[data-baseweb="popover"], div[data-baseweb="menu"], ul[role="listbox"] {{
-    background-color: var(--swaram-select-bg) !important;
-    border: 1px solid var(--swaram-surface-border) !important;
+    background-color: var(--color-b) !important;
+    border: 1px solid var(--color-b-border) !important;
 }}
 
 li[role="option"] {{
-    color: var(--swaram-text-primary) !important;
+    color: var(--text-primary) !important;
 }}
 
 li[role="option"]:hover, li[aria-selected="true"] {{
-    background: rgba(99, 102, 241, 0.16) !important;
+    background: var(--color-c-glow) !important;
 }}
 
 [data-testid="stRadio"] label,
 [data-testid="stRadio"] div,
 [data-testid="stTabs"] button,
 [data-testid="stTabs"] button p {{
-    color: var(--swaram-text-primary) !important;
+    color: var(--text-primary) !important;
 }}
 
 /* Sidebar Inspector */
 section[data-testid="stSidebar"] {{
-    background: var(--swaram-sidebar-bg) !important;
-    border-right: 1px solid var(--swaram-surface-border) !important;
+    background: var(--color-a) !important;
+    border-right: 1px solid var(--color-b-border) !important;
     backdrop-filter: blur(12px) !important;
 }}
 
 section[data-testid="stSidebar"] * {{
-    color: var(--swaram-text-primary);
+    color: var(--text-primary);
 }}
 
 section[data-testid="stSidebar"] [data-testid="stSlider"] label,
 section[data-testid="stSidebar"] [data-testid="stRadio"] label {{
-    color: var(--swaram-text-primary) !important;
+    color: var(--text-primary) !important;
 }}
 
 /* =========================================================================
@@ -628,8 +651,8 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label {{
    ========================================================================= */
 
 .lang-studio-banner {{
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(16, 185, 129, 0.08), rgba(236, 72, 153, 0.10)) !important;
-    border: 1px solid var(--swaram-surface-border) !important;
+    background: var(--color-b) !important;
+    border: 1px solid var(--color-b-border) !important;
     border-radius: 12px !important;
     padding: 1rem 1.25rem !important;
     margin-top: 1.5rem !important;
@@ -652,7 +675,7 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label {{
     font-weight: 700 !important;
     letter-spacing: 0.14em !important;
     text-transform: uppercase !important;
-    color: var(--swaram-text-primary) !important;
+    color: var(--text-primary) !important;
     display: flex !important;
     align-items: center !important;
     gap: 0.5rem !important;
@@ -664,18 +687,18 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label {{
     font-weight: 700 !important;
     letter-spacing: 0.1em !important;
     text-transform: uppercase !important;
-    background: var(--swaram-badge-bg) !important;
-    color: var(--swaram-badge-color) !important;
-    border: 1px solid var(--swaram-badge-border) !important;
+    background: var(--color-c-glow) !important;
+    color: var(--color-c) !important;
+    border: 1px solid var(--color-c) !important;
     border-radius: 9999px !important;
     padding: 0.3rem 0.9rem !important;
-    box-shadow: 0 0 16px var(--swaram-accent-glow) !important;
+    box-shadow: 0 0 16px var(--color-c-glow) !important;
     animation: lang-pulse 2.5s infinite ease-in-out !important;
 }}
 
 @keyframes lang-pulse {{
-    0%, 100% {{ box-shadow: 0 0 12px var(--swaram-accent-glow); }}
-    50% {{ box-shadow: 0 0 22px var(--swaram-accent-glow-hover); border-color: rgba(168, 85, 247, 0.9); }}
+    0%, 100% {{ box-shadow: 0 0 12px var(--color-c-glow); }}
+    50% {{ box-shadow: 0 0 22px var(--color-c-glow); border-color: var(--color-c); }}
 }}
 
 /* Quick-Switch Language Buttons (Row 1) */
@@ -694,6 +717,9 @@ div[class*="st-key-lang_btn_"] > button {{
     text-overflow: ellipsis !important;
     backdrop-filter: blur(8px) !important;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    background: var(--color-b) !important;
+    border: 1px solid var(--color-b-border) !important;
+    color: var(--text-muted) !important;
 }}
 
 div[class*="st-key-lang_btn_"] > button p {{
@@ -703,56 +729,26 @@ div[class*="st-key-lang_btn_"] > button p {{
     letter-spacing: 0.08em !important;
     text-transform: uppercase !important;
     white-space: nowrap !important;
+    color: inherit !important;
 }}
 
-div.st-key-lang_btn_en > button {{
-    background: rgba(99, 102, 241, 0.08) !important;
-    border: 1px solid rgba(99, 102, 241, 0.45) !important;
-    color: #A5B4FC !important;
-}}
-div.st-key-lang_btn_hi > button {{
-    background: rgba(245, 158, 11, 0.08) !important;
-    border: 1px solid rgba(245, 158, 11, 0.45) !important;
-    color: #FCD34D !important;
-}}
-div.st-key-lang_btn_kn > button {{
-    background: rgba(239, 68, 68, 0.08) !important;
-    border: 1px solid rgba(239, 68, 68, 0.45) !important;
-    color: #FCA5A5 !important;
-}}
-div.st-key-lang_btn_es > button {{
-    background: rgba(249, 115, 22, 0.08) !important;
-    border: 1px solid rgba(249, 115, 22, 0.45) !important;
-    color: #FDBA74 !important;
-}}
-div.st-key-lang_btn_de > button {{
-    background: rgba(16, 185, 129, 0.08) !important;
-    border: 1px solid rgba(16, 185, 129, 0.45) !important;
-    color: #6EE7B7 !important;
-}}
-div.st-key-lang_btn_ja > button {{
-    background: rgba(236, 72, 153, 0.08) !important;
-    border: 1px solid rgba(236, 72, 153, 0.45) !important;
-    color: #F472B6 !important;
-}}
-div.st-key-lang_btn_sw > button {{
-    background: rgba(6, 182, 212, 0.08) !important;
-    border: 1px solid rgba(6, 182, 212, 0.45) !important;
-    color: #67E8F9 !important;
-}}
-div.st-key-lang_btn_la > button {{
-    background: rgba(168, 85, 247, 0.08) !important;
-    border: 1px solid rgba(168, 85, 247, 0.45) !important;
-    color: #D8B4FE !important;
+div[class*="st-key-lang_btn_"] > button:hover {{
+    border-color: var(--color-c) !important;
+    color: var(--text-primary) !important;
 }}
 
 div[class*="st-key-lang_btn_"] > button[kind="primary"],
 div[class*="st-key-lang_btn_"] > button[data-testid="baseButton-primary"] {{
-    background: var(--swaram-accent-gradient) !important;
+    background: var(--color-c) !important;
     color: #FFFFFF !important;
     font-weight: 700 !important;
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-    box-shadow: 0 0 20px var(--swaram-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+    border: 1px solid var(--color-c) !important;
+    box-shadow: 0 0 16px var(--color-c-glow) !important;
+}}
+
+div[class*="st-key-lang_btn_"] > button[kind="primary"] p,
+div[class*="st-key-lang_btn_"] > button[data-testid="baseButton-primary"] p {{
+    color: #FFFFFF !important;
 }}
 
 /* Row 2: Full Dropdown Styling */
@@ -773,6 +769,146 @@ div.st-key-lang_select_dropdown div[data-baseweb="select"] > div {{
     color: var(--swaram-text-primary) !important;
     font-family: 'SF Mono', 'Fira Code', monospace !important;
     font-size: 0.85rem !important;
+}}
+
+/* =========================================================================
+   FULL-SCREEN STRUCTURED EDITORIAL NOTES & MODULES STUDIO
+   ========================================================================= */
+
+.fullscreen-reader-container {{
+    max-width: 1280px !important;
+    margin: 0 auto !important;
+    padding: 0.5rem 0 3rem 0 !important;
+    font-size: 1.18rem !important;
+    line-height: 1.85 !important;
+}}
+
+.fullscreen-module-card {{
+    background: var(--swaram-surface) !important;
+    border: 1px solid var(--swaram-surface-border) !important;
+    border-radius: 14px !important;
+    padding: 2rem 2.25rem !important;
+    margin-bottom: 2rem !important;
+    backdrop-filter: blur(12px) !important;
+    box-shadow: var(--swaram-card-shadow) !important;
+}}
+
+.fullscreen-module-header {{
+    font-family: 'SF Mono', 'Fira Code', monospace !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    color: var(--swaram-badge-color) !important;
+    margin-bottom: 1.25rem !important;
+    padding-bottom: 0.65rem !important;
+    border-bottom: 1px solid var(--swaram-surface-border) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.65rem !important;
+}}
+
+.fullscreen-h1 {{
+    font-size: 1.65rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--swaram-text-primary) !important;
+    line-height: 1.35 !important;
+    margin: 0 0 1rem 0 !important;
+}}
+
+.fullscreen-summary-para {{
+    font-size: calc(var(--swaram-font-scale) * 1.18) !important;
+    line-height: 1.85 !important;
+    color: var(--swaram-text-primary) !important;
+    margin-bottom: 1.5rem !important;
+}}
+
+.fullscreen-bullet-card {{
+    background: var(--color-b) !important;
+    border: 1px solid var(--color-b-border) !important;
+    border-radius: 10px !important;
+    padding: 1.1rem 1.35rem !important;
+    margin-bottom: 0.85rem !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 1rem !important;
+}}
+
+.fullscreen-bullet-text {{
+    font-size: calc(var(--swaram-font-scale) * 1.14) !important;
+    line-height: 1.8 !important;
+    color: var(--text-primary) !important;
+}}
+
+.fullscreen-callout {{
+    background: var(--color-b) !important;
+    border: 1px solid var(--color-b-border) !important;
+    border-left: 4px solid var(--color-c) !important;
+    border-radius: 8px !important;
+    padding: 1.25rem 1.6rem !important;
+    margin: 1.25rem 0 !important;
+    font-style: italic !important;
+    font-size: calc(var(--swaram-font-scale) * 1.15) !important;
+    line-height: 1.8 !important;
+    color: var(--text-primary) !important;
+}}
+
+/* Structured Chapter & Pacing Table */
+table.pacing-matrix-table {{
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 0.96rem !important;
+    margin: 1rem 0 1.5rem 0 !important;
+    background: var(--color-b) !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    border: 1px solid var(--color-b-border) !important;
+}}
+
+table.pacing-matrix-table th {{
+    background: var(--color-b) !important;
+    color: var(--text-primary) !important;
+    font-family: 'SF Mono', 'Fira Code', monospace !important;
+    font-size: 0.76rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    padding: 0.95rem 1rem !important;
+    border-bottom: 1px solid var(--color-b-border) !important;
+    text-align: left !important;
+}}
+
+table.pacing-matrix-table td {{
+    padding: 0.95rem 1rem !important;
+    border-bottom: 1px solid var(--color-b-border) !important;
+    color: var(--text-primary) !important;
+    vertical-align: top !important;
+    line-height: 1.6 !important;
+}}
+
+table.pacing-matrix-table tr:hover {{
+    background: rgba(255, 255, 255, 0.03) !important;
+}}
+
+/* Full-Screen Transcript Blocks */
+.fullscreen-trans-block {{
+    background: var(--color-b) !important;
+    border: 1px solid var(--color-b-border) !important;
+    border-radius: 10px !important;
+    padding: 1.1rem 1.35rem !important;
+    margin-bottom: 0.85rem !important;
+    transition: border-color 0.15s ease !important;
+}}
+
+.fullscreen-trans-block:hover {{
+    border-color: var(--color-c) !important;
+}}
+
+.fullscreen-trans-text {{
+    font-size: calc(var(--swaram-font-scale) * 1.15) !important;
+    line-height: 1.85 !important;
+    color: var(--swaram-text-primary) !important;
+    margin-top: 0.45rem !important;
 }}
 
 @media (max-width: 768px) {{
@@ -864,5 +1000,50 @@ def generate_formatted_txt_notes(payload: Dict[str, Any]) -> str:
         e_stamp = format_timestamp(seg.get("end", 0))
         em = seg.get("emotion", "").upper()
         lines.append(f"[{s_stamp} -> {e_stamp}] ({em}) {seg.get('text', '')}")
+
+    return "\n".join(lines)
+
+
+def generate_formatted_markdown_notes(payload: Dict[str, Any]) -> str:
+    """Generate structured Markdown (.md) cognition notes for export."""
+    meta = payload.get("metadata", {})
+    tone = payload.get("tone_summary", {})
+    pacing = payload.get("pacing", {})
+    brief = payload.get("executive_brief", {})
+    chapters = payload.get("chapters", [])
+    transcript = payload.get("transcript", [])
+
+    lines = [
+        f"# SWARAM // COGNITION REPORT: {meta.get('file_name', 'AUDIO STREAM')}",
+        f"\n**Generated**: {meta.get('created_at', 'N/A')} | **Language**: {meta.get('language_label', 'English')}",
+        f"**Duration**: {meta.get('duration_seconds', 0)}s | **Dominant Tone**: {tone.get('dominant_emotion', 'N/A').upper()} ({tone.get('average_confidence', 0)*100:.1f}%) | **Cadence**: {pacing.get('overall_wpm', 0)} WPM ({pacing.get('pacing_label', 'OPTIMAL')})",
+        "\n---\n",
+        "## 1. Executive Summary & Takeaways\n",
+        brief.get("summary_paragraph", "Audio cognition synthesis."),
+        "\n### Key Takeaways\n",
+    ]
+
+    for i, b in enumerate(brief.get("summary_bullets", []), 1):
+        lines.append(f"- **[{i:02d}]**: {b}")
+
+    pull_quotes = brief.get("pull_quotes", [])
+    if pull_quotes:
+        lines.append("\n### Strategic Pull Quotes\n")
+        for q in pull_quotes:
+            lines.append(f"> \"{q.get('quote', '')}\" — *[{format_timestamp(q.get('start', 0))}]* ({q.get('emotion', '').upper()})")
+
+    lines.append("\n---\n\n## 2. Structured Chapter & Pacing Outline\n")
+    lines.append("| Chapter | Time Window | Title | Summary | Emotion |")
+    lines.append("|---|---|---|---|---|")
+    for ch in chapters:
+        s_ts = format_timestamp(ch.get("start", 0))
+        e_ts = format_timestamp(ch.get("end", 0))
+        lines.append(f"| Ch {ch.get('id', '')} | `{s_ts} -> {e_ts}` | **{ch.get('title', '')}** | {ch.get('text', '')} | `{ch.get('emotion', 'N/A').upper()}` |")
+
+    lines.append("\n---\n\n## 3. Annotated Transcript\n")
+    for s in transcript:
+        s_ts = format_timestamp(s.get("start", 0))
+        em = s.get("emotion", "NEUTRAL").upper()
+        lines.append(f"**`[{s_ts}]`** *({em})* {s.get('text', '')}\n")
 
     return "\n".join(lines)

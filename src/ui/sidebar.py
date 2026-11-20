@@ -12,18 +12,24 @@ from src.translator import LANGUAGE_CATALOG
 THEME_MODES = {
     "🌑 DARK": {
         "code": "dark",
-        "bg_color": "#090909",
+        "bg_color": "#090A0F",
         "dot_color": "#6366F1",
+        "surface_color": "#131622",
+        "border_color": "#1F2437",
     },
     "☀️ LIGHT": {
         "code": "light",
-        "bg_color": "#F4F6FB",
-        "dot_color": "#4F46E5",
+        "bg_color": "#F6F5F0",
+        "dot_color": "#2563EB",
+        "surface_color": "#FFFFFF",
+        "border_color": "#E2E0D8",
     },
     "🌈 VIBRANT": {
         "code": "vibrant",
-        "bg_color": "#060312",
-        "dot_color": "#EC4899",
+        "bg_color": "#0D0914",
+        "dot_color": "#F43F5E",
+        "surface_color": "#191226",
+        "border_color": "#2D2142",
     },
 }
 
@@ -34,6 +40,7 @@ DEFAULT_PHYSICS = {
     "ping_every": 2.4,
     "interactive": True,
     "font_scale": 1.02,
+    "base_opacity": 0.18,
 }
 
 
@@ -235,11 +242,13 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
         "grid": {
             "bg_color": active_theme_info["bg_color"],
             "dot_color": active_theme_info["dot_color"],
+            "surface_color": active_theme_info.get("surface_color", "#131622"),
+            "border_color": active_theme_info.get("border_color", "#1F2437"),
             "spacing": int(spacing_val),
             "speed": float(speed_val),
             "amplitude": float(amplitude_val),
             "ping_every": float(ping_every_val),
-            "base_opacity": 0.28,
+            "base_opacity": 0.18,
             "interactive": bool(interactive_val),
         },
     }

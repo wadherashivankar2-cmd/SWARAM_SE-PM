@@ -21,6 +21,7 @@ from src.ui import (
     render_editorial_hero,
     render_executive_brief,
     render_export_buttons,
+    render_fullscreen_notes_studio,
     render_language_studio_bar,
     render_signal_ribbon,
     render_sonar_grid,
@@ -116,7 +117,8 @@ for src, name in [(uploaded_file, getattr(uploaded_file, "name", None)), (mic_au
 # -----------------------------------------------------------------------------
 if st.session_state.active_audio_path and os.path.exists(st.session_state.active_audio_path):
     chapters = st.session_state.pipeline_results.get("chapters", []) if st.session_state.pipeline_results else []
-    render_audio_player(st.session_state.active_audio_path, st.session_state.active_audio_name, chapters=chapters)
+    g = studio_cfg["grid"]
+    render_audio_player(st.session_state.active_audio_path, st.session_state.active_audio_name, chapters=chapters, accent_color=g["dot_color"], surface_color=g.get("surface_color", "#131622"), border_color=g.get("border_color", "#1F2437"))
 
     trigger_col, _ = st.columns([2, 3])
     with trigger_col:
@@ -157,13 +159,14 @@ if st.session_state.pipeline_results:
     selected_lang = render_language_studio_bar(current_lang, get_supported_languages())
     display_data = translate_analysis_result(data, selected_lang)
 
-    # 1. Executive Brief & Key Takeaways (Full-Width Highlighted Hero Card)
-    render_executive_brief(display_data)
-
-    # 2. 2-Column Editorial Workspace (1.35 : 1 ratio)
-    col_chapters, col_transcript = st.columns([1.35, 1.0], gap="large")
-    with col_chapters:
-        render_chapter_timeline(display_data.get("chapters", []))
-    with col_transcript:
-        render_transcript_search(display_data.get("transcript", []))
-        render_export_buttons(display_data, st.session_state.active_audio_name)
+    # Display either Full-Screen Notes Studio or Standard 2-Column Editorial Studio
+    if st.session_state.get("fullscreen_reader", False):
+        render_fullscreen_notes_studio(display_data, studio_cfg["theme"], st.session_state.active_audio_name)
+    else:
+        render_executive_brief(display_data)
+        col_chapters, col_transcript = st.columns([1.35, 1.0], gap="large")
+        with col_chapters:
+            render_chapter_timeline(display_data.get("chapters", []))
+        with col_transcript:
+            render_transcript_search(display_data.get("transcript", []))
+            render_export_buttons(display_data, st.session_state.active_audio_name)

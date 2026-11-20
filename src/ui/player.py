@@ -33,6 +33,9 @@ def render_audio_player(
     audio_path: str,
     audio_name: Optional[str] = None,
     chapters: Optional[List[Dict[str, Any]]] = None,
+    accent_color: str = "#6366F1",
+    surface_color: str = "#131622",
+    border_color: str = "#1F2437",
 ) -> None:
     """
     Render a tactile, glassmorphic HTML5 audio player deck featuring:
@@ -79,10 +82,10 @@ def render_audio_player(
     }}
 
     .player-deck {{
-        background: rgba(15, 15, 20, 0.88);
+        background: {surface_color};
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(99, 102, 241, 0.35);
+        border: 1px solid {border_color};
         border-radius: 10px;
         padding: 0.75rem 1.15rem;
         display: flex;
@@ -93,8 +96,8 @@ def render_audio_player(
     }}
 
     .player-deck:hover {{
-        border-color: rgba(99, 102, 241, 0.55);
-        box-shadow: 0 10px 36px rgba(99, 102, 241, 0.12);
+        border-color: {accent_color};
+        box-shadow: 0 10px 36px rgba(0, 0, 0, 0.6);
     }}
 
     /* Top Metadata Bar */
@@ -110,8 +113,8 @@ def render_audio_player(
         letter-spacing: 0.14em;
         text-transform: uppercase;
         color: #C7D2FE;
-        background: rgba(99, 102, 241, 0.1);
-        border: 1px solid rgba(99, 102, 241, 0.3);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid {border_color};
         padding: 0.2rem 0.6rem;
         border-radius: 4px;
         display: inline-flex;
@@ -123,8 +126,8 @@ def render_audio_player(
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: #6366F1;
-        box-shadow: 0 0 8px #6366F1;
+        background: {accent_color};
+        box-shadow: 0 0 8px {accent_color};
     }}
 
     .time-readout {{
@@ -145,7 +148,7 @@ def render_audio_player(
         width: 100%;
         height: 42px;
         background: rgba(255, 255, 255, 0.02);
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid {border_color};
         border-radius: 6px;
         cursor: pointer;
         overflow: hidden;
@@ -172,7 +175,7 @@ def render_audio_player(
 
     .deck-btn {{
         background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 1px solid {border_color};
         color: #F7F9FA;
         border-radius: 6px;
         font-family: 'Fira Code', monospace;
@@ -187,10 +190,10 @@ def render_audio_player(
     }}
 
     .deck-btn:hover {{
-        background: rgba(99, 102, 241, 0.2);
-        border-color: #8B5CF6;
+        background: rgba(255, 255, 255, 0.1);
+        border-color: {accent_color};
         color: #FFFFFF;
-        box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+        box-shadow: 0 0 12px {accent_color}55;
         transform: translateY(-1px);
     }}
 
@@ -199,16 +202,16 @@ def render_audio_player(
     }}
 
     .play-btn {{
-        background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+        background: {accent_color};
         border: 1px solid rgba(255, 255, 255, 0.28);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 16px rgba(99, 102, 241, 0.4);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 16px {accent_color}66;
         padding: 0.35rem 1rem;
         font-size: 0.78rem;
     }}
 
     .play-btn:hover {{
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px rgba(139, 92, 246, 0.6);
-        filter: brightness(1.08);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 20px {accent_color}88;
+        filter: brightness(1.1);
     }}
 
     .hotkey-hint {{
@@ -225,7 +228,7 @@ def render_audio_player(
         background: rgba(255, 255, 255, 0.03);
         padding: 0.12rem;
         border-radius: 6px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid {border_color};
     }}
 
     .rate-btn {{
@@ -241,10 +244,10 @@ def render_audio_player(
     }}
 
     .rate-btn.active {{
-        background: rgba(99, 102, 241, 0.3);
+        background: {accent_color}55;
         color: #FFFFFF;
         font-weight: 600;
-        box-shadow: 0 0 8px rgba(99, 102, 241, 0.35);
+        box-shadow: 0 0 8px {accent_color}66;
     }}
     </style>
     </head>
@@ -349,13 +352,9 @@ def render_audio_player(
                 var y = centerY - (rawH / 2);
 
                 if (barFrac <= progress) {{
-                    var grad = ctx.createLinearGradient(0, y, 0, y + rawH);
-                    grad.addColorStop(0, "#A5B4FC");
-                    grad.addColorStop(0.5, "#818CF8");
-                    grad.addColorStop(1, "#6366F1");
-                    ctx.fillStyle = grad;
+                    ctx.fillStyle = "{accent_color}";
                 }} else {{
-                    ctx.fillStyle = "rgba(99, 102, 241, 0.22)";
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
                 }}
 
                 var radius = Math.min(barW / 2, 2);
@@ -374,7 +373,7 @@ def render_audio_player(
                     var chStart = chapters[c].start;
                     if (chStart > 0 && chStart < dur) {{
                         var tx = (chStart / dur) * W;
-                        ctx.fillStyle = "rgba(165, 180, 252, 0.65)";
+                        ctx.fillStyle = "{accent_color}";
                         ctx.fillRect(tx - 0.5, 2, 1.5, H - 4);
                     }}
                 }}
@@ -548,3 +547,7 @@ def render_audio_player(
     </html>
     """
     components.html(deck_html, height=155)
+
+
+# Backward-compatible alias
+render_waveform_player = render_audio_player

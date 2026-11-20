@@ -340,25 +340,25 @@ SONAR_GRID_HTML_TEMPLATE = r"""
 # Default static HTML for backward compatibility
 SONAR_GRID_HTML = (
     SONAR_GRID_HTML_TEMPLATE
-    .replace("__BG_COLOR__", "#090909")
+    .replace("__BG_COLOR__", "#090A0F")
     .replace("__DOT_COLOR__", "#6366F1")
     .replace("__SPACING__", "26")
     .replace("__SPEED__", "260")
     .replace("__AMPLITUDE__", "2.2")
     .replace("__PING_EVERY__", "2.4")
-    .replace("__BASE_OPACITY__", "0.28")
+    .replace("__BASE_OPACITY__", "0.18")
     .replace("__INTERACTIVE__", "true")
 )
 
 
 def render_sonar_grid(
-    bg_color: str = "#090909",
+    bg_color: str = "#090A0F",
     dot_color: str = "#6366F1",
     spacing: int = 26,
     speed: float = 260.0,
     amplitude: float = 2.2,
     ping_every: float = 2.4,
-    base_opacity: float = 0.28,
+    base_opacity: float = 0.18,
     interactive: bool = True,
 ) -> None:
     """
