@@ -7,7 +7,7 @@ editorial typography comfort adjustments, and vault/cache telemetry.
 import json
 import os
 from pathlib import Path
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, List, Tuple
 import streamlit as st
 from src.translator import LANGUAGE_CATALOG
 
@@ -240,28 +240,46 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
         # 5. Notes & Audio History
         st.markdown('<div class="hero-sub" style="font-size: 0.68rem; margin-bottom: 0.45rem;">5. 🕘 NOTES & AUDIO HISTORY</div>', unsafe_allow_html=True)
         from src.pipeline import list_cached_analyses
-        all_cached = list_cached_analyses(cache_dir)
-        primary_sessions = [
-            s for s in all_cached
-            if not any(os.path.splitext(os.path.basename(s["cache_path"]))[0].endswith(f"_{code}") for code in LANGUAGE_CATALOG if code != "en")
-        ]
+
+        try:
+            raw_cached = list_cached_analyses(cache_dir)
+        except Exception:
+            raw_cached = []
+
+        all_cached: List[Dict[str, Any]] = (
+            [item for item in raw_cached if isinstance(item, dict)]
+            if isinstance(raw_cached, (list, tuple))
+            else []
+        )
+
+        primary_sessions: List[Dict[str, Any]] = []
+        for s in all_cached:
+            cpath = s.get("cache_path")
+            if not isinstance(cpath, str) or not cpath:
+                continue
+            stem = os.path.splitext(os.path.basename(cpath))[0]
+            if not any(stem.endswith(f"_{code}") for code in LANGUAGE_CATALOG if code != "en"):
+                primary_sessions.append(s)
+
         if primary_sessions:
             hist_labels = [
-                f"{s.get('file_name') or 'Untitled'} ({s.get('total_chapters', 0)} ch • {int(s.get('duration_seconds') or 0)}s • {str(s.get('dominant_tone') or 'N/A').upper()})"
+                f"{s.get('file_name') or 'Untitled'} ({s.get('total_chapters') or 0} ch • {int(s.get('duration_seconds') or 0)}s • {str(s.get('dominant_tone') or 'N/A').upper()})"
                 for s in primary_sessions
             ]
-            current_active = st.session_state.get("active_audio_name") or ""
+            current_active = st.session_state.get("active_audio_name")
+            active_str = current_active if isinstance(current_active, str) else ""
             def_idx = 0
-            if current_active:
+            if active_str:
                 for i, s in enumerate(primary_sessions):
-                    fname = s.get("file_name") or ""
-                    if fname and (fname == current_active or current_active in fname or fname in current_active):
+                    raw_fname = s.get("file_name")
+                    fname = raw_fname if isinstance(raw_fname, str) else ""
+                    if fname and (fname == active_str or active_str in fname or fname in active_str):
                         def_idx = i
                         break
 
             chosen_hist_idx = st.selectbox(
                 "SESSION HISTORY",
-                options=range(len(primary_sessions)),
+                options=list(range(len(primary_sessions))),
                 index=def_idx,
                 format_func=lambda i: hist_labels[i],
                 key="sidebar_hist_switcher",
@@ -269,13 +287,15 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
             )
             if st.button("LOAD SESSION NOTES", type="secondary", key="btn_load_sidebar_session", use_container_width=True):
                 chosen_session = primary_sessions[chosen_hist_idx]
-                with open(chosen_session["cache_path"], "r", encoding="utf-8") as f:
-                    st.session_state.pipeline_results = json.load(f)
-                meta = st.session_state.pipeline_results.get("metadata", {})
-                st.session_state.active_audio_name = meta.get("file_name") or chosen_session.get("file_name") or ""
-                st.session_state.active_audio_path = meta.get("file_path", None)
-                st.session_state["show_notes_studio"] = True
-                st.rerun()
+                cpath = chosen_session.get("cache_path")
+                if isinstance(cpath, str) and os.path.exists(cpath):
+                    with open(cpath, "r", encoding="utf-8") as f:
+                        st.session_state.pipeline_results = json.load(f)
+                    meta = st.session_state.pipeline_results.get("metadata", {}) if isinstance(st.session_state.pipeline_results, dict) else {}
+                    st.session_state.active_audio_name = meta.get("file_name") or chosen_session.get("file_name") or ""
+                    st.session_state.active_audio_path = meta.get("file_path", None)
+                    st.session_state["show_notes_studio"] = True
+                    st.rerun()
         else:
             st.caption("No cached sessions in vault.")
 
