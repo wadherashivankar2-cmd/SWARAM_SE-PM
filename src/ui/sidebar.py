@@ -90,9 +90,9 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
 
     Returns:
         Configuration dictionary containing:
-        - 'theme': Active visual mode ('dark', 'light', 'vibrant')
-        - 'font_scale': Editorial reader font scale float
-        - 'grid': SonarGrid physics parameters dict (speed, spacing, amplitude, etc.)
+- 'theme': Active visual mode ('dark', 'light', 'vibrant')
+- 'font_scale': Editorial reader font scale float
+- 'grid': SonarGrid physics parameters dict (speed, spacing, amplitude, etc.)
     """
     Path(cache_dir).mkdir(parents=True, exist_ok=True)
     # Initialize defaults in session state
@@ -247,15 +247,17 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
         ]
         if primary_sessions:
             hist_labels = [
-                f"{s['file_name']} ({s['total_chapters']} ch • {int(s['duration_seconds'])}s • {s['dominant_tone'].upper()})"
+                f"{s.get('file_name') or 'Untitled'} ({s.get('total_chapters', 0)} ch • {int(s.get('duration_seconds') or 0)}s • {str(s.get('dominant_tone') or 'N/A').upper()})"
                 for s in primary_sessions
             ]
-            current_active = st.session_state.get("active_audio_name", "")
+            current_active = st.session_state.get("active_audio_name") or ""
             def_idx = 0
-            for i, s in enumerate(primary_sessions):
-                if s["file_name"] == current_active or current_active in s["file_name"] or s["file_name"] in current_active:
-                    def_idx = i
-                    break
+            if current_active:
+                for i, s in enumerate(primary_sessions):
+                    fname = s.get("file_name") or ""
+                    if fname and (fname == current_active or current_active in fname or fname in current_active):
+                        def_idx = i
+                        break
 
             chosen_hist_idx = st.selectbox(
                 "SESSION HISTORY",
@@ -270,7 +272,7 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
                 with open(chosen_session["cache_path"], "r", encoding="utf-8") as f:
                     st.session_state.pipeline_results = json.load(f)
                 meta = st.session_state.pipeline_results.get("metadata", {})
-                st.session_state.active_audio_name = meta.get("file_name", chosen_session["file_name"])
+                st.session_state.active_audio_name = meta.get("file_name") or chosen_session.get("file_name") or ""
                 st.session_state.active_audio_path = meta.get("file_path", None)
                 st.session_state["show_notes_studio"] = True
                 st.rerun()
@@ -295,4 +297,3 @@ def render_designer_sidebar(cache_dir: str = "data/cache") -> Dict[str, Any]:
             "interactive": bool(interactive_val),
         },
     }
-
